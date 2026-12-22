@@ -17,27 +17,40 @@ export default function Navbar({
   onOpenBag,
   onJumpToBuilder,
 }: NavbarProps) {
-  const [scrolled, setScrolled] = useState(false);
+  const [pastHero, setPastHero] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 56);
+    const onScroll = () => {
+      const heroEl = document.getElementById("forecasts");
+      if (!heroEl) {
+        setPastHero(window.scrollY > 56);
+        return;
+      }
+      // Stay seamlessly transparent & polarity-matched throughout the entire sticky hero!
+      const heroBottom = heroEl.offsetTop + heroEl.offsetHeight - window.innerHeight * 0.15;
+      setPastHero(window.scrollY > heroBottom);
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
   }, []);
 
-  const navInk = scrolled ? "#F5F3FF" : active.ink;
-  const navBorder = scrolled
-    ? "rgba(255,255,255,0.12)"
-    : active.pillBorder;
+  const navInk = pastHero ? "#F5F3FF" : active.ink;
+  const navBorder = pastHero ? "rgba(255,255,255,0.14)" : active.pillBorder;
 
   return (
     <header
-      className="fixed inset-x-0 top-0 z-50 transition-all duration-500"
+      className="fixed inset-x-0 top-0 z-50 transition-all duration-400"
       style={{
-        backgroundColor: scrolled ? "rgba(11, 9, 24, 0.78)" : "transparent",
-        backdropFilter: scrolled ? "blur(14px)" : "none",
-        borderBottom: scrolled ? "1px solid rgba(255,255,255,0.08)" : "1px solid transparent",
+        backgroundColor: pastHero ? "rgba(11, 9, 24, 0.82)" : "transparent",
+        backdropFilter: pastHero ? "blur(14px)" : "none",
+        borderBottom: pastHero
+          ? "1px solid rgba(255,255,255,0.08)"
+          : "1px solid transparent",
         color: navInk,
       }}
     >
@@ -91,7 +104,7 @@ export default function Navbar({
               className="inline-flex h-9 items-center gap-1.5 rounded-full border px-3.5 text-xs font-semibold transition-transform duration-200 hover:scale-[1.03] active:scale-[0.97]"
               style={{
                 borderColor: navBorder,
-                backgroundColor: scrolled ? "rgba(255,255,255,0.12)" : active.pillBg,
+                backgroundColor: pastHero ? "rgba(255,255,255,0.12)" : active.pillBg,
                 color: navInk,
               }}
               aria-label={`Open bag with ${bagCount} items`}
@@ -106,7 +119,7 @@ export default function Navbar({
             className="inline-flex h-9 items-center gap-1.5 rounded-full border px-4 text-xs font-semibold tracking-wide transition-all duration-300 hover:scale-[1.03] active:scale-[0.97] sm:h-10 sm:px-5 sm:text-[13px]"
             style={{
               borderColor: navBorder,
-              backgroundColor: scrolled ? "rgba(255,255,255,0.1)" : active.pillBg,
+              backgroundColor: pastHero ? "rgba(255,255,255,0.1)" : active.pillBg,
               color: navInk,
             }}
           >

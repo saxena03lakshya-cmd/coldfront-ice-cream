@@ -129,8 +129,8 @@ export const FORECASTS: Forecast[] = [
     bestFor: "Golden hour walks",
     stampLabel: "LOW SUN · GOLDEN HOUR · -10°C · ",
     ctaLabel: "Build a golden hour cone",
-    image: "/images/golden-hour.jpg",
-    isCutout: false,
+    image: "/images/golden-hour.png",
+    isCutout: true,
     bgBase: "#C18C43",
     bgGradient:
       "radial-gradient(circle at 50% 42%, #D49E52 0%, #C18C43 54%, #9A6421 100%)",

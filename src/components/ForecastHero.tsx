@@ -63,7 +63,6 @@ export default function ForecastHero({
 }: ForecastHeroProps) {
   const trackRef = useRef<HTMLDivElement>(null);
   const tiltRef = useRef<HTMLDivElement>(null);
-  const stampRotateRef = useRef<HTMLDivElement>(null);
   const [scrollProg, setScrollProg] = useState(0); // 0 .. count - 1
   const lastIndexRef = useRef(activeIndex);
 
@@ -81,12 +80,6 @@ export default function ForecastHero({
       onUpdate: (self) => {
         const floatIdx = self.progress * (count - 1);
         setScrollProg(floatIdx);
-
-        if (stampRotateRef.current) {
-          gsap.set(stampRotateRef.current, {
-            rotation: self.progress * 420,
-          });
-        }
 
         const nearest = Math.round(floatIdx);
         if (nearest !== lastIndexRef.current && nearest >= 0 && nearest < count) {
@@ -193,7 +186,7 @@ export default function ForecastHero({
         />
 
         {/* LIQUID-MELT WAVE WIPE revealing the next forecast color underneath */}
-        {nextIdx !== baseIdx && frac > 0.01 && (
+        {nextIdx !== baseIdx && frac > 0.04 && frac < 0.96 && (
           <div
             className="pointer-events-none absolute inset-0 -z-10"
             style={{
@@ -202,6 +195,13 @@ export default function ForecastHero({
               WebkitClipPath: liquidWaveClipPath(frac),
               willChange: "clip-path",
             }}
+            aria-hidden="true"
+          />
+        )}
+        {nextIdx !== baseIdx && frac >= 0.96 && (
+          <div
+            className="pointer-events-none absolute inset-0 -z-10"
+            style={{ background: nextForecast.bgGradient }}
             aria-hidden="true"
           />
         )}
@@ -256,21 +256,21 @@ export default function ForecastHero({
                 }}
               >
                 <div
-                  className="font-display text-center uppercase leading-[0.79] tracking-[-0.025em] whitespace-nowrap"
+                  className="font-display text-center uppercase leading-[0.80] tracking-[-0.025em] whitespace-nowrap"
                   style={{
-                    fontSize: "clamp(108px, 25vw, 325px)",
+                    fontSize: "clamp(96px, 21.5vw, 295px)",
                     color: f.wordColor,
-                    transform: `translate3d(${-delta * 14}%, 0, 0)`,
+                    transform: `translate3d(${-delta * 12}%, 0, 0)`,
                   }}
                 >
                   {f.wordTop}
                 </div>
                 <div
-                  className="font-display -mt-[0.04em] text-center uppercase leading-[0.79] tracking-[-0.025em] whitespace-nowrap"
+                  className="font-display -mt-[0.04em] text-center uppercase leading-[0.80] tracking-[-0.025em] whitespace-nowrap"
                   style={{
-                    fontSize: "clamp(108px, 25vw, 325px)",
+                    fontSize: "clamp(96px, 21.5vw, 295px)",
                     color: f.wordColor,
-                    transform: `translate3d(${delta * 14}%, 0, 0)`,
+                    transform: `translate3d(${delta * 12}%, 0, 0)`,
                   }}
                 >
                   {f.wordBottom}
@@ -286,21 +286,21 @@ export default function ForecastHero({
           style={{ transformStyle: "preserve-3d" }}
         >
           {/* LEFT EDITORIAL COLUMN with clipped upward headline reveal */}
-          <div className="order-2 relative min-h-[210px] lg:order-1 lg:col-span-4 lg:min-h-[320px]">
+          <div className="order-2 relative min-h-[210px] lg:order-1 lg:col-span-4 lg:min-h-[340px]">
             {forecasts.map((f, idx) => {
               const delta = scrollProg - idx;
               const abs = Math.abs(delta);
               const opacity = Math.max(0, 1 - abs * 1.65);
               const isInteractive = abs < 0.45;
               if (opacity <= 0.01) return null;
-              const revealPct = Math.min(100, abs * 130);
+              const revealPct = Math.min(100, Math.max(0, (abs - 0.12) * 140));
               return (
                 <div
                   key={`copy-${f.id}`}
-                  className="absolute inset-x-0 top-1/2 -translate-y-1/2 flex flex-col items-start"
+                  className="absolute inset-x-0 top-1/2 flex flex-col items-start pr-4"
                   style={{
                     opacity,
-                    transform: `translate3d(0, calc(-50% + ${delta * -42}px), 0)`,
+                    transform: `translate3d(0, calc(-50% + ${delta * -22}px), 0)`,
                     pointerEvents: isInteractive ? "auto" : "none",
                     willChange: "transform, opacity",
                   }}
@@ -310,10 +310,9 @@ export default function ForecastHero({
                   </p>
                   <div className="mt-2.5 overflow-hidden">
                     <h1
-                      className="font-display text-[clamp(38px,5.2vw,72px)] uppercase leading-[0.89] tracking-[-0.015em]"
+                      className="font-display text-[clamp(38px,4.8vw,68px)] uppercase leading-[0.9] tracking-[-0.015em]"
                       style={{
                         clipPath: `inset(0 0 ${revealPct * 0.65}% 0)`,
-                        transform: `translate3d(0, ${delta * -18}px, 0)`,
                       }}
                     >
                       <span className="block">{f.headline[0]}</span>
@@ -321,7 +320,7 @@ export default function ForecastHero({
                     </h1>
                   </div>
                   <p
-                    className="mt-3.5 max-w-[360px] text-sm leading-relaxed sm:text-[15px]"
+                    className="mt-4 max-w-[330px] text-sm leading-relaxed sm:text-[15px]"
                     style={{ color: f.mutedInk }}
                   >
                     <strong className="font-semibold" style={{ color: f.ink }}>
@@ -411,7 +410,7 @@ export default function ForecastHero({
                       className={`max-h-[98%] max-w-[98%] select-none object-contain ${
                         f.isCutout
                           ? "drop-shadow-[0_48px_68px_rgba(0,0,0,0.48)]"
-                          : "cone-stage-mask rounded-full"
+                          : "cone-stage-mask"
                       }`}
                       draggable={false}
                       loading={idx <= 1 ? "eager" : "lazy"}
@@ -424,14 +423,13 @@ export default function ForecastHero({
 
           {/* RIGHT METEOROLOGY STAMP & MICRO-SPECS */}
           <div className="order-3 hidden flex-col items-end justify-center gap-7 lg:col-span-3 lg:flex">
-            <div ref={stampRotateRef} style={{ willChange: "transform" }}>
-              <TempStamp
-                temp={active.temp}
-                label={active.stampLabel}
-                ink={active.ink}
-                borderColor={active.pillBorder}
-              />
-            </div>
+            <TempStamp
+              temp={active.temp}
+              label={active.stampLabel}
+              ink={active.ink}
+              borderColor={active.pillBorder}
+              scrollRotation={(scrollProg / (count - 1)) * 420}
+            />
 
             <dl
               className="grid grid-cols-2 gap-x-6 gap-y-3 text-right text-[11px] leading-tight transition-colors duration-300"
