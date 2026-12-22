@@ -1,11 +1,10 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
 import type { Forecast } from "@/data/forecasts";
-import TempStamp from "./TempStamp";
 import WeatherAtmosphere from "./WeatherAtmosphere";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -18,41 +17,15 @@ interface ForecastHeroProps {
 }
 
 /**
- * Generates an organic wavy vertical clip-path polygon matching the liquid-melt
- * wipe transition seen in the reference reel (sweeping left -> right with soft waves).
- * progress: 0 = hidden off-left, 1 = completely covering viewport.
- */
-function liquidWaveClipPath(progress: number): string {
-  if (progress <= 0.001) return "polygon(0% 0%, 0% 0%, 0% 100%, 0% 100%)";
-  if (progress >= 0.999) return "polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)";
-
-  const baseX = progress * 116 - 8; // sweeps -8% -> 108%
-  const amp = 8.5 * Math.sin(progress * Math.PI); // peaks mid-transition, flattens at ends
-  const pts: string[] = ["0% 0%"];
-  const steps = 14;
-  for (let i = 0; i <= steps; i++) {
-    const t = i / steps;
-    const y = t * 100;
-    const wave =
-      Math.sin(t * Math.PI * 3.2 + progress * 6.0) * amp +
-      Math.cos(t * Math.PI * 6.0 - progress * 4.0) * (amp * 0.42);
-    const x = Math.max(0, Math.min(100, baseX + wave));
-    pts.push(`${x.toFixed(1)}% ${y.toFixed(1)}%`);
-  }
-  pts.push("0% 100%");
-  return `polygon(${pts.join(", ")})`;
-}
-
-/**
- * Smooth 3D pop-out curve: as the cone enters (delta goes -1 -> 0), it jumps
- * sharply forward out of the screen (scale 0.56 -> 1.12 -> 1.0, translateZ 0 -> 140px).
+ * Smooth 3D pop-out scale curve: cone enters small from behind and swells
+ * gently forward as it locks into the center frame (zero jerky jumps).
  */
 function popOutScale(absDelta: number): number {
-  if (absDelta >= 1) return 0.56;
-  const t = 1 - absDelta; // 0 at edge, 1 at center
-  // Smooth ease-out-back overshoot peak near t = 0.85
-  const overshoot = Math.sin(t * Math.PI) * 0.14 * t;
-  return 0.58 + t * 0.46 + overshoot;
+  if (absDelta >= 1) return 0.72;
+  const t = 1 - absDelta;
+  const smooth = t * t * (3 - 2 * t); // smoothstep
+  const lift = Math.sin(smooth * Math.PI) * 0.06;
+  return 0.74 + smooth * 0.28 + lift;
 }
 
 export default function ForecastHero({
@@ -63,36 +36,186 @@ export default function ForecastHero({
 }: ForecastHeroProps) {
   const trackRef = useRef<HTMLDivElement>(null);
   const tiltRef = useRef<HTMLDivElement>(null);
-  const [scrollProg, setScrollProg] = useState(0); // 0 .. count - 1
+  const progressBarRef = useRef<HTMLDivElement>(null);
+  const stampRingRef = useRef<HTMLDivElement>(null);
+  const counterRef = useRef<HTMLSpanElement>(null);
+
+  // Permanently mounted GPU layer refs — ZERO React re-renders during scroll!
+  const bgRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const wordWrapRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const wordTopRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const wordBotRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const copyRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const coneRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const wipeRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const dotRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const lastIndexRef = useRef(activeIndex);
 
   const count = forecasts.length;
+  const active = forecasts[activeIndex];
+
+  // Apply continuous scroll state directly to DOM compositor properties (60/120fps)
+  const applyScrollState = (progress: number) => {
+    const floatIdx = Math.max(0, Math.min(count - 1, progress * (count - 1)));
+
+    // Progress bar (pure scaleX — zero layout reflow)
+    if (progressBarRef.current) {
+      progressBarRef.current.style.transform = `scaleX(${progress})`;
+    }
+
+    // Outer dashed stamp ring rotates; center temp stays upright
+    if (stampRingRef.current) {
+      stampRingRef.current.style.transform = `rotate(${progress * 360}deg)`;
+    }
+
+    // Update each permanently mounted forecast layer
+    for (let i = 0; i < count; i++) {
+      const delta = floatIdx - i; // -1 entering, 0 centered, +1 exiting
+      const abs = Math.abs(delta);
+
+      // 1) Seamless background crossfade
+      const bg = bgRefs.current[i];
+      if (bg) {
+        const bgOp = i === 0 ? 1 : Math.max(0, Math.min(1, 1 + (floatIdx - i)));
+        bg.style.opacity = bgOp.toFixed(4);
+      }
+
+      // 2) Subtle liquid wave edge curtain sliding on transform ONLY (GPU compositor!)
+      const wipe = wipeRefs.current[i];
+      if (wipe && i > 0) {
+        const frac = floatIdx - (i - 1);
+        if (frac > 0.02 && frac < 0.98) {
+          const xPct = (frac * 124 - 112).toFixed(2);
+          wipe.style.transform = `translate3d(${xPct}%, 0, 0)`;
+          wipe.style.opacity = "1";
+        } else {
+          wipe.style.opacity = "0";
+        }
+      }
+
+      // 3) Giant stacked wordmarks gliding smoothly in opposite directions
+      const wWrap = wordWrapRefs.current[i];
+      const wTop = wordTopRefs.current[i];
+      const wBot = wordBotRefs.current[i];
+      if (wWrap && wTop && wBot) {
+        const wOp = Math.max(0, 1 - abs * 1.15);
+        wWrap.style.opacity = wOp.toFixed(4);
+        wWrap.style.visibility = wOp > 0.005 ? "visible" : "hidden";
+        if (wOp > 0.005) {
+          const s = (1 + abs * 0.1).toFixed(4);
+          wWrap.style.transform = `scale(${s})`;
+          wTop.style.transform = `translate3d(${(-delta * 10).toFixed(2)}%, 0, 0)`;
+          wBot.style.transform = `translate3d(${(delta * 10).toFixed(2)}%, 0, 0)`;
+        }
+      }
+
+      // 4) Left editorial copy crossfade + subtle vertical glide
+      const copy = copyRefs.current[i];
+      if (copy) {
+        const cOp = Math.max(0, 1 - abs * 1.55);
+        copy.style.opacity = cOp.toFixed(4);
+        copy.style.visibility = cOp > 0.005 ? "visible" : "hidden";
+        copy.style.pointerEvents = abs < 0.45 ? "auto" : "none";
+        if (cOp > 0.005) {
+          copy.style.transform = `translate3d(0, calc(-50% + ${(delta * -26).toFixed(1)}px), 0)`;
+        }
+      }
+
+      // 5) Center photorealistic cone — silky 3D pop-out with ONLY transform & opacity!
+      const cone = coneRefs.current[i];
+      if (cone) {
+        const coneOp = Math.max(0, 1 - abs * 1.12);
+        cone.style.opacity = coneOp.toFixed(4);
+        cone.style.visibility = coneOp > 0.005 ? "visible" : "hidden";
+        if (coneOp > 0.005) {
+          const scale = popOutScale(abs).toFixed(4);
+          const ty = (delta * -16).toFixed(2);
+          const tz = (90 - abs * 210).toFixed(1);
+          const ry = (delta * 26).toFixed(2);
+          const rz = (delta * -9).toFixed(2);
+          const rx = (abs * -8).toFixed(2);
+          cone.style.transform = `translate3d(0, ${ty}%, ${tz}px) scale(${scale}) rotateX(${rx}deg) rotateY(${ry}deg) rotateZ(${rz}deg)`;
+        }
+      }
+
+      // 6) Active dot indicator
+      const dot = dotRefs.current[i];
+      if (dot) {
+        dot.style.opacity = abs < 0.5 ? "1" : "0.28";
+        dot.style.transform = abs < 0.5 ? "scale(1.25)" : "scale(1)";
+      }
+    }
+
+    // Update React activeIndex ONLY when switching forecast stop (~5 times total)
+    const nearest = Math.round(floatIdx);
+    if (nearest !== lastIndexRef.current && nearest >= 0 && nearest < count) {
+      lastIndexRef.current = nearest;
+      if (counterRef.current) {
+        counterRef.current.textContent = `${forecasts[nearest].indexLabel} / 0${count}`;
+      }
+      onActiveChange(nearest);
+    }
+  };
 
   useEffect(() => {
     const track = trackRef.current;
     if (!track) return;
 
+    // Initialize frame 0 cleanly
+    applyScrollState(0);
+
     const st = ScrollTrigger.create({
       trigger: track,
       start: "top top",
       end: "bottom bottom",
-      scrub: 0.45,
-      onUpdate: (self) => {
-        const floatIdx = self.progress * (count - 1);
-        setScrollProg(floatIdx);
-
-        const nearest = Math.round(floatIdx);
-        if (nearest !== lastIndexRef.current && nearest >= 0 && nearest < count) {
-          lastIndexRef.current = nearest;
-          onActiveChange(nearest);
-        }
-      },
+      scrub: 0.75, // Silky inertial smoothing
+      onUpdate: (self) => applyScrollState(self.progress),
     });
 
     return () => {
       st.kill();
     };
-  }, [count, onActiveChange]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [count]);
+
+  // Pre-create gsap.quickTo setters for zero-allocation pointer 3D tilt
+  useEffect(() => {
+    const el = tiltRef.current;
+    if (!el) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const rxTo = gsap.quickTo(el, "rotateX", { duration: 0.6, ease: "power3.out" });
+    const ryTo = gsap.quickTo(el, "rotateY", { duration: 0.6, ease: "power3.out" });
+    const xTo = gsap.quickTo(el, "x", { duration: 0.6, ease: "power3.out" });
+    const yTo = gsap.quickTo(el, "y", { duration: 0.6, ease: "power3.out" });
+
+    const section = el.closest("section");
+    if (!section) return;
+
+    const onMove = (e: MouseEvent) => {
+      const rect = section.getBoundingClientRect();
+      const nx = (e.clientX - rect.left) / rect.width - 0.5;
+      const ny = (e.clientY - rect.top) / rect.height - 0.5;
+      ryTo(nx * 14);
+      rxTo(-ny * 9);
+      xTo(nx * 20);
+      yTo(ny * 12);
+    };
+
+    const onLeave = () => {
+      rxTo(0);
+      ryTo(0);
+      xTo(0);
+      yTo(0);
+    };
+
+    section.addEventListener("mousemove", onMove, { passive: true });
+    section.addEventListener("mouseleave", onLeave, { passive: true });
+    return () => {
+      section.removeEventListener("mousemove", onMove);
+      section.removeEventListener("mouseleave", onLeave);
+    };
+  }, []);
 
   const scrollToForecast = (idx: number) => {
     const clamped = Math.max(0, Math.min(count - 1, idx));
@@ -120,319 +243,306 @@ export default function ForecastHero({
     return () => window.removeEventListener("keydown", onKeyDown);
   });
 
-  // Dramatic 3D mouse-move tilt + lift out of screen
-  const handleMouseMove = (e: React.MouseEvent<HTMLElement>) => {
-    if (!tiltRef.current) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const rect = e.currentTarget.getBoundingClientRect();
-    const nx = (e.clientX - rect.left) / rect.width - 0.5;
-    const ny = (e.clientY - rect.top) / rect.height - 0.5;
-    gsap.to(tiltRef.current, {
-      rotateY: nx * 18,
-      rotateX: -ny * 12,
-      z: 60,
-      x: nx * 24,
-      y: ny * 16,
-      duration: 0.65,
-      ease: "power2.out",
-      overwrite: "auto",
-    });
-  };
-
-  const handleMouseLeave = () => {
-    if (!tiltRef.current) return;
-    gsap.to(tiltRef.current, {
-      rotateY: 0,
-      rotateX: 0,
-      z: 0,
-      x: 0,
-      y: 0,
-      duration: 0.9,
-      ease: "power3.out",
-      overwrite: "auto",
-    });
-  };
-
-  const baseIdx = Math.floor(scrollProg);
-  const nextIdx = Math.min(count - 1, baseIdx + 1);
-  const frac = scrollProg - baseIdx; // 0..1 liquid wipe progress between baseIdx and nextIdx
-  const baseForecast = forecasts[baseIdx];
-  const nextForecast = forecasts[nextIdx];
-  const active = forecasts[activeIndex];
-  const progressPct = (scrollProg / (count - 1)) * 100;
+  const repeatedStamp = `${active.stampLabel}${active.stampLabel}`;
 
   return (
     <div
       id="forecasts"
       ref={trackRef}
       className="relative w-full"
-      style={{ height: `${count * 100}svh` }}
+      style={{ height: `${count * 95}svh` }}
     >
       <section
-        onMouseMove={handleMouseMove}
-        onMouseLeave={handleMouseLeave}
         className="sticky top-0 flex h-[100svh] w-full flex-col justify-between overflow-hidden pt-20 pb-6 sm:pt-24 sm:pb-8"
         style={{
           color: active.ink,
-          transition: "color 320ms ease",
+          transition: "color 280ms ease",
           perspective: "1400px",
         }}
       >
-        {/* BASE forecast background */}
-        <div
-          className="pointer-events-none absolute inset-0 -z-20"
-          style={{ background: baseForecast.bgGradient }}
-          aria-hidden="true"
-        />
-
-        {/* LIQUID-MELT WAVE WIPE revealing the next forecast color underneath */}
-        {nextIdx !== baseIdx && frac > 0.04 && frac < 0.96 && (
+        {/* Permanently mounted GPU background crossfade layers */}
+        {forecasts.map((f, idx) => (
           <div
-            className="pointer-events-none absolute inset-0 -z-10"
+            key={`bg-${f.id}`}
+            ref={(el) => {
+              bgRefs.current[idx] = el;
+            }}
+            className="pointer-events-none absolute inset-0 -z-20"
             style={{
-              background: nextForecast.bgGradient,
-              clipPath: liquidWaveClipPath(frac),
-              WebkitClipPath: liquidWaveClipPath(frac),
-              willChange: "clip-path",
+              background: f.bgGradient,
+              opacity: idx === 0 ? 1 : 0,
+              willChange: "opacity",
             }}
             aria-hidden="true"
           />
-        )}
-        {nextIdx !== baseIdx && frac >= 0.96 && (
-          <div
-            className="pointer-events-none absolute inset-0 -z-10"
-            style={{ background: nextForecast.bgGradient }}
-            aria-hidden="true"
-          />
+        ))}
+
+        {/* GPU-composited wavy liquid edge sweep (pure translate3d — zero clip-path repaint!) */}
+        {forecasts.map((f, idx) =>
+          idx === 0 ? null : (
+            <div
+              key={`wipe-${f.id}`}
+              ref={(el) => {
+                wipeRefs.current[idx] = el;
+              }}
+              className="pointer-events-none absolute inset-0 -z-10 flex items-stretch opacity-0"
+              style={{ willChange: "transform, opacity" }}
+              aria-hidden="true"
+            >
+              <div
+                className="h-full flex-1"
+                style={{ background: f.bgGradient }}
+              />
+              <svg
+                viewBox="0 0 120 1000"
+                preserveAspectRatio="none"
+                className="h-full w-20 shrink-0 -ml-px"
+                aria-hidden="true"
+              >
+                <defs>
+                  <linearGradient id={`wg-${f.id}`} x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stopColor={f.bgBase} />
+                    <stop offset="100%" stopColor={f.bgBase} />
+                  </linearGradient>
+                </defs>
+                <path
+                  d="M0,0 L72,0 C118,125 22,250 86,375 C132,500 28,625 92,750 C124,860 36,935 76,1000 L0,1000 Z"
+                  fill={`url(#wg-${f.id})`}
+                />
+              </svg>
+            </div>
+          )
         )}
 
-        {/* Glowing liquid edge mist sweep */}
-        {nextIdx !== baseIdx && frac > 0.02 && frac < 0.98 && (
-          <div
-            className="pointer-events-none absolute inset-y-0 -z-10 w-36 blur-[44px]"
-            style={{
-              left: `calc(${frac * 100}% - 72px)`,
-              background: nextForecast.glowColor,
-              opacity: Math.sin(frac * Math.PI) * 0.9,
-              willChange: "left, opacity",
-            }}
-            aria-hidden="true"
-          />
-        )}
-
-        {/* Weather-specific atmospheric effects (rain, lightning, sun rays, motes) */}
+        {/* Lightweight ambient weather layer */}
         <WeatherAtmosphere id={active.id} />
 
-        {/* Ambient atmosphere radial bloom behind cone */}
+        {/* Static grain */}
         <div
-          className="pointer-events-none absolute left-1/2 top-1/2 -z-10 h-[720px] w-[720px] -translate-x-1/2 -translate-y-1/2 rounded-full blur-[125px] transition-colors duration-500"
-          style={{ backgroundColor: active.glowColor }}
-          aria-hidden="true"
-        />
-        <div
-          className="grain-overlay pointer-events-none absolute inset-0 -z-10 opacity-35"
+          className="grain-overlay pointer-events-none absolute inset-0 -z-10 opacity-30"
           aria-hidden="true"
         />
 
-        {/* GIANT TWO-LINE KINETIC WORDMARKS (behind the cone!) */}
+        {/* Giant two-line kinetic backdrop wordmarks */}
         <div
           className="pointer-events-none absolute inset-0 z-[2] flex items-center justify-center overflow-hidden select-none"
           aria-hidden="true"
         >
-          {forecasts.map((f, idx) => {
-            const delta = scrollProg - idx;
-            const abs = Math.abs(delta);
-            const opacity = Math.max(0, 1 - abs * 1.15);
-            if (opacity <= 0.01) return null;
-            const wordScale = 1 + abs * 0.14;
-            return (
+          {forecasts.map((f, idx) => (
+            <div
+              key={`word-${f.id}`}
+              ref={(el) => {
+                wordWrapRefs.current[idx] = el;
+              }}
+              className="absolute inset-0 flex flex-col items-center justify-center"
+              style={{
+                opacity: idx === 0 ? 1 : 0,
+                visibility: idx === 0 ? "visible" : "hidden",
+                willChange: "transform, opacity",
+              }}
+            >
               <div
-                key={`word-${f.id}`}
-                className="absolute inset-0 flex flex-col items-center justify-center"
+                ref={(el) => {
+                  wordTopRefs.current[idx] = el;
+                }}
+                className="font-display text-center uppercase leading-[0.80] tracking-[-0.025em] whitespace-nowrap"
                 style={{
-                  opacity,
-                  transform: `scale(${wordScale})`,
-                  willChange: "transform, opacity",
+                  fontSize: "clamp(96px, 21.5vw, 295px)",
+                  color: f.wordColor,
+                  willChange: "transform",
                 }}
               >
-                <div
-                  className="font-display text-center uppercase leading-[0.80] tracking-[-0.025em] whitespace-nowrap"
-                  style={{
-                    fontSize: "clamp(96px, 21.5vw, 295px)",
-                    color: f.wordColor,
-                    transform: `translate3d(${-delta * 12}%, 0, 0)`,
-                  }}
-                >
-                  {f.wordTop}
-                </div>
-                <div
-                  className="font-display -mt-[0.04em] text-center uppercase leading-[0.80] tracking-[-0.025em] whitespace-nowrap"
-                  style={{
-                    fontSize: "clamp(96px, 21.5vw, 295px)",
-                    color: f.wordColor,
-                    transform: `translate3d(${delta * 12}%, 0, 0)`,
-                  }}
-                >
-                  {f.wordBottom}
-                </div>
+                {f.wordTop}
               </div>
-            );
-          })}
+              <div
+                ref={(el) => {
+                  wordBotRefs.current[idx] = el;
+                }}
+                className="font-display -mt-[0.04em] text-center uppercase leading-[0.80] tracking-[-0.025em] whitespace-nowrap"
+                style={{
+                  fontSize: "clamp(96px, 21.5vw, 295px)",
+                  color: f.wordColor,
+                  willChange: "transform",
+                }}
+              >
+                {f.wordBottom}
+              </div>
+            </div>
+          ))}
         </div>
 
-        {/* MAIN 3-COLUMN STAGE GRID */}
+        {/* Main 3-column stage */}
         <div
           className="relative z-10 mx-auto grid w-full max-w-[1440px] flex-1 grid-cols-1 items-center gap-4 px-5 sm:px-10 lg:grid-cols-12"
           style={{ transformStyle: "preserve-3d" }}
         >
-          {/* LEFT EDITORIAL COLUMN with clipped upward headline reveal */}
+          {/* LEFT EDITORIAL COLUMN */}
           <div className="order-2 relative min-h-[210px] lg:order-1 lg:col-span-4 lg:min-h-[340px]">
-            {forecasts.map((f, idx) => {
-              const delta = scrollProg - idx;
-              const abs = Math.abs(delta);
-              const opacity = Math.max(0, 1 - abs * 1.65);
-              const isInteractive = abs < 0.45;
-              if (opacity <= 0.01) return null;
-              const revealPct = Math.min(100, Math.max(0, (abs - 0.12) * 140));
-              return (
-                <div
-                  key={`copy-${f.id}`}
-                  className="absolute inset-x-0 top-1/2 flex flex-col items-start pr-4"
-                  style={{
-                    opacity,
-                    transform: `translate3d(0, calc(-50% + ${delta * -22}px), 0)`,
-                    pointerEvents: isInteractive ? "auto" : "none",
-                    willChange: "transform, opacity",
-                  }}
+            {forecasts.map((f, idx) => (
+              <div
+                key={`copy-${f.id}`}
+                ref={(el) => {
+                  copyRefs.current[idx] = el;
+                }}
+                className="absolute inset-x-0 top-1/2 flex flex-col items-start pr-4"
+                style={{
+                  opacity: idx === 0 ? 1 : 0,
+                  visibility: idx === 0 ? "visible" : "hidden",
+                  pointerEvents: idx === 0 ? "auto" : "none",
+                  transform: "translate3d(0, -50%, 0)",
+                  willChange: "transform, opacity",
+                }}
+              >
+                <p className="text-[11px] font-semibold tracking-[0.22em] uppercase opacity-75">
+                  FORECAST {f.indexLabel} / 0{count} · {f.name}
+                </p>
+                <h1 className="font-display mt-2.5 text-[clamp(38px,4.8vw,68px)] uppercase leading-[0.9] tracking-[-0.015em]">
+                  <span className="block">{f.headline[0]}</span>
+                  <span className="block">{f.headline[1]}</span>
+                </h1>
+                <p
+                  className="mt-4 max-w-[330px] text-sm leading-relaxed sm:text-[15px]"
+                  style={{ color: f.mutedInk }}
                 >
-                  <p className="text-[11px] font-semibold tracking-[0.22em] uppercase opacity-75">
-                    FORECAST {f.indexLabel} / 0{count} · {f.name}
-                  </p>
-                  <div className="mt-2.5 overflow-hidden">
-                    <h1
-                      className="font-display text-[clamp(38px,4.8vw,68px)] uppercase leading-[0.9] tracking-[-0.015em]"
+                  <strong className="font-semibold" style={{ color: f.ink }}>
+                    {f.lead}
+                  </strong>{" "}
+                  {f.description}
+                </p>
+                <div className="mt-4 flex flex-wrap gap-2">
+                  {f.notes.map((note) => (
+                    <span
+                      key={note}
+                      className="rounded-full border px-3 py-1 text-[11px] font-medium tracking-wide backdrop-blur-sm"
                       style={{
-                        clipPath: `inset(0 0 ${revealPct * 0.65}% 0)`,
-                      }}
-                    >
-                      <span className="block">{f.headline[0]}</span>
-                      <span className="block">{f.headline[1]}</span>
-                    </h1>
-                  </div>
-                  <p
-                    className="mt-4 max-w-[330px] text-sm leading-relaxed sm:text-[15px]"
-                    style={{ color: f.mutedInk }}
-                  >
-                    <strong className="font-semibold" style={{ color: f.ink }}>
-                      {f.lead}
-                    </strong>{" "}
-                    {f.description}
-                  </p>
-                  <div className="mt-4 flex flex-wrap gap-2">
-                    {f.notes.map((note) => (
-                      <span
-                        key={note}
-                        className="rounded-full border px-3 py-1 text-[11px] font-medium tracking-wide backdrop-blur-sm"
-                        style={{
-                          backgroundColor: f.pillBg,
-                          borderColor: f.pillBorder,
-                          color: f.ink,
-                        }}
-                      >
-                        {note}
-                      </span>
-                    ))}
-                  </div>
-                  <div className="mt-5">
-                    <button
-                      type="button"
-                      onClick={() => onBuildForecast(f)}
-                      className="group inline-flex items-center gap-2.5 rounded-full border px-5 py-2.5 text-xs font-semibold tracking-wide transition-all duration-200 hover:scale-[1.03] active:scale-[0.98] sm:px-6 sm:py-3 sm:text-[13px]"
-                      style={{
-                        backgroundColor: f.isDark
-                          ? "rgba(255,255,255,0.12)"
-                          : "rgba(0,0,0,0.06)",
-                        borderColor: f.isDark
-                          ? "rgba(255,255,255,0.45)"
-                          : "rgba(0,0,0,0.28)",
+                        backgroundColor: f.pillBg,
+                        borderColor: f.pillBorder,
                         color: f.ink,
                       }}
                     >
-                      <span>{f.ctaLabel}</span>
-                      <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                    </button>
-                  </div>
+                      {note}
+                    </span>
+                  ))}
                 </div>
-              );
-            })}
+                <div className="mt-5">
+                  <button
+                    type="button"
+                    onClick={() => onBuildForecast(f)}
+                    className="group inline-flex items-center gap-2.5 rounded-full border px-5 py-2.5 text-xs font-semibold tracking-wide transition-transform duration-200 hover:scale-[1.03] active:scale-[0.98] sm:px-6 sm:py-3 sm:text-[13px]"
+                    style={{
+                      backgroundColor: f.isDark
+                        ? "rgba(255,255,255,0.12)"
+                        : "rgba(0,0,0,0.06)",
+                      borderColor: f.isDark
+                        ? "rgba(255,255,255,0.45)"
+                        : "rgba(0,0,0,0.28)",
+                      color: f.ink,
+                    }}
+                  >
+                    <span>{f.ctaLabel}</span>
+                    <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                  </button>
+                </div>
+              </div>
+            ))}
           </div>
 
-          {/* CENTER 3D "JUMP OUT OF SCREEN" CONE STAGE */}
+          {/* CENTER 3D PHOTOREALISTIC CONE STAGE */}
           <div
             className="order-1 flex items-center justify-center lg:order-2 lg:col-span-5"
             style={{ transformStyle: "preserve-3d" }}
           >
             <div
               ref={tiltRef}
-              className="relative flex h-[360px] w-full max-w-[360px] items-center justify-center sm:h-[500px] sm:max-w-[490px] lg:h-[650px] lg:max-w-[610px]"
+              className="relative flex h-[360px] w-full max-w-[360px] items-center justify-center sm:h-[500px] sm:max-w-[490px] lg:h-[640px] lg:max-w-[600px]"
               style={{ transformStyle: "preserve-3d", willChange: "transform" }}
             >
-              {forecasts.map((f, idx) => {
-                const delta = scrollProg - idx; // -1 entering, 0 centered, +1 leaving
-                const abs = Math.abs(delta);
-                const opacity = Math.max(0, 1 - abs * 1.18);
-                if (opacity <= 0.01) return null;
-
-                // TRUE 3D POP-OUT: lifts toward the viewer with overshoot + tilt + growing shadow!
-                const scale = popOutScale(abs);
-                const translateZ = Math.max(-220, 160 - abs * 360);
-                const translateY = delta * -22;
-                const rotateZ = delta * -14;
-                const rotateY = delta * 34;
-                const rotateX = Math.abs(delta) * -12;
-                const blurPx = abs > 0.35 ? (abs - 0.35) * 8 : 0;
-
-                return (
-                  <div
-                    key={`cone-${f.id}`}
-                    className="pointer-events-none absolute inset-0 flex items-center justify-center"
-                    style={{
-                      opacity,
-                      transform: `translate3d(0, ${translateY}%, ${translateZ}px) scale(${scale}) rotateX(${rotateX}deg) rotateY(${rotateY}deg) rotateZ(${rotateZ}deg)`,
-                      filter: blurPx > 0.2 ? `blur(${blurPx.toFixed(1)}px)` : undefined,
-                      transformStyle: "preserve-3d",
-                      willChange: "transform, opacity, filter",
-                    }}
-                  >
-                    <img
-                      src={f.image}
-                      alt={`${f.name} — ${f.lead}`}
-                      className={`max-h-[98%] max-w-[98%] select-none object-contain ${
-                        f.isCutout
-                          ? "drop-shadow-[0_48px_68px_rgba(0,0,0,0.48)]"
-                          : "cone-stage-mask"
-                      }`}
-                      draggable={false}
-                      loading={idx <= 1 ? "eager" : "lazy"}
-                    />
-                  </div>
-                );
-              })}
+              {forecasts.map((f, idx) => (
+                <div
+                  key={`cone-${f.id}`}
+                  ref={(el) => {
+                    coneRefs.current[idx] = el;
+                  }}
+                  className="pointer-events-none absolute inset-0 flex items-center justify-center"
+                  style={{
+                    opacity: idx === 0 ? 1 : 0,
+                    visibility: idx === 0 ? "visible" : "hidden",
+                    transformStyle: "preserve-3d",
+                    willChange: "transform, opacity",
+                  }}
+                >
+                  <img
+                    src={f.image}
+                    alt={`${f.name} — ${f.lead}`}
+                    className="max-h-[96%] max-w-[96%] select-none object-contain drop-shadow-[0_28px_36px_rgba(0,0,0,0.34)]"
+                    draggable={false}
+                    loading="eager"
+                    decoding="async"
+                  />
+                </div>
+              ))}
             </div>
           </div>
 
-          {/* RIGHT METEOROLOGY STAMP & MICRO-SPECS */}
+          {/* RIGHT METEOROLOGY STAMP & SPECS */}
           <div className="order-3 hidden flex-col items-end justify-center gap-7 lg:col-span-3 lg:flex">
-            <TempStamp
-              temp={active.temp}
-              label={active.stampLabel}
-              ink={active.ink}
-              borderColor={active.pillBorder}
-              scrollRotation={(scrollProg / (count - 1)) * 420}
-            />
+            <div className="relative flex h-28 w-28 items-center justify-center sm:h-32 sm:w-32">
+              <div
+                ref={stampRingRef}
+                className="absolute inset-0"
+                style={{ willChange: "transform" }}
+              >
+                <svg
+                  viewBox="0 0 140 140"
+                  className="animate-slow-spin h-full w-full"
+                  aria-hidden="true"
+                >
+                  <defs>
+                    <path
+                      id="stamp-circle-path"
+                      d="M 70, 70 m -50, 0 a 50,50 0 1,1 100,0 a 50,50 0 1,1 -100,0"
+                    />
+                  </defs>
+                  <circle
+                    cx="70"
+                    cy="70"
+                    r="64"
+                    fill="none"
+                    stroke={active.pillBorder}
+                    strokeWidth="1"
+                    strokeDasharray="3 4"
+                  />
+                  <text
+                    fill={active.ink}
+                    fontSize="7.5"
+                    fontWeight="600"
+                    letterSpacing="2.2"
+                    opacity="0.78"
+                  >
+                    <textPath href="#stamp-circle-path" startOffset="0%">
+                      {repeatedStamp}
+                    </textPath>
+                  </text>
+                </svg>
+              </div>
+              <div className="relative z-10 flex flex-col items-center leading-none">
+                <span
+                  className="font-display text-3xl tracking-tight sm:text-[34px]"
+                  style={{ color: active.ink }}
+                >
+                  {active.temp}
+                </span>
+                <span
+                  className="mt-0.5 text-[9px] font-semibold tracking-[0.2em] uppercase opacity-65"
+                  style={{ color: active.ink }}
+                >
+                  SERVED
+                </span>
+              </div>
+            </div>
 
             <dl
-              className="grid grid-cols-2 gap-x-6 gap-y-3 text-right text-[11px] leading-tight transition-colors duration-300"
+              className="grid grid-cols-2 gap-x-6 gap-y-3 text-right text-[11px] leading-tight transition-colors duration-250"
               style={{ color: active.ink }}
             >
               <dt className="font-semibold tracking-[0.18em] uppercase opacity-55">
@@ -458,10 +568,13 @@ export default function ForecastHero({
           </div>
         </div>
 
-        {/* BOTTOM SCROLL PROGRESS & CONTROLS BAR */}
+        {/* BOTTOM SCROLL PROGRESS & CONTROLS */}
         <div className="relative z-20 mx-auto mt-2 flex w-full max-w-[1440px] items-center justify-between px-5 sm:px-10">
           <div className="flex items-center gap-4">
-            <span className="font-mono text-xs font-semibold tracking-wider tabular-nums">
+            <span
+              ref={counterRef}
+              className="font-mono text-xs font-semibold tracking-wider tabular-nums"
+            >
               {active.indexLabel} / 0{count}
             </span>
             <div className="relative flex items-center gap-2">
@@ -470,11 +583,12 @@ export default function ForecastHero({
                 style={{ backgroundColor: active.pillBorder }}
               >
                 <div
-                  className="h-full rounded-full"
+                  ref={progressBarRef}
+                  className="h-full w-full origin-left rounded-full"
                   style={{
-                    width: `${progressPct}%`,
                     backgroundColor: active.ink,
-                    willChange: "width",
+                    transform: "scaleX(0)",
+                    willChange: "transform",
                   }}
                 />
               </div>
@@ -482,13 +596,16 @@ export default function ForecastHero({
                 {forecasts.map((f, idx) => (
                   <button
                     key={f.id}
+                    ref={(el) => {
+                      dotRefs.current[idx] = el;
+                    }}
                     type="button"
                     aria-label={`Jump to ${f.name}`}
                     onClick={() => scrollToForecast(idx)}
                     className="h-2 w-2 rounded-full transition-transform duration-200 hover:scale-125"
                     style={{
                       backgroundColor: active.ink,
-                      opacity: idx === activeIndex ? 1 : 0.25,
+                      opacity: idx === 0 ? 1 : 0.28,
                     }}
                   />
                 ))}
@@ -506,7 +623,7 @@ export default function ForecastHero({
               onClick={() => scrollToForecast(activeIndex - 1)}
               disabled={activeIndex === 0}
               aria-label="Previous forecast"
-              className="flex h-10 w-10 items-center justify-center rounded-full border transition-all duration-200 hover:scale-105 active:scale-95 disabled:opacity-35"
+              className="flex h-10 w-10 items-center justify-center rounded-full border transition-transform duration-200 hover:scale-105 active:scale-95 disabled:opacity-35"
               style={{
                 borderColor: active.pillBorder,
                 backgroundColor: active.pillBg,
@@ -520,7 +637,7 @@ export default function ForecastHero({
               onClick={() => scrollToForecast(activeIndex + 1)}
               disabled={activeIndex === count - 1}
               aria-label="Next forecast"
-              className="flex h-10 w-10 items-center justify-center rounded-full border transition-all duration-200 hover:scale-105 active:scale-95 disabled:opacity-35"
+              className="flex h-10 w-10 items-center justify-center rounded-full border transition-transform duration-200 hover:scale-105 active:scale-95 disabled:opacity-35"
               style={{
                 borderColor: active.ink,
                 backgroundColor: active.ink,
