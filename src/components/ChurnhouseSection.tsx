@@ -31,6 +31,14 @@ const PILLARS = [
   },
 ];
 
+const MOMENTS = [
+  { src: "/images/ugc/scene-1-scoop.jpg", label: "01 · The Scoop", note: "Marble-pan ube & berry" },
+  { src: "/images/ugc/scene-2-pour.jpg", label: "02 · The Pour", note: "Amber caramel & passionfruit" },
+  { src: "/images/ugc/scene-3-street.jpg", label: "03 · The Crunch", note: "Golden-hour matcha pistachio" },
+  { src: "/images/ugc/scene-4-counter.jpg", label: "04 · The Chill", note: "Black sesame after dark" },
+  { src: "/images/ugc/scene-5-rooftop.jpg", label: "05 · The Ritual", note: "Twilight rooftop cheers" },
+];
+
 export default function ChurnhouseSection() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [playing, setPlaying] = useState(true);
@@ -60,64 +68,61 @@ export default function ChurnhouseSection() {
       id="churnhouse"
       className="relative overflow-hidden bg-gradient-to-b from-[#090714] via-[#120D28] to-[#141026] py-20 text-[#F5F3FF] sm:py-28"
     >
-      {/* Ambient background glow behind the launch film */}
+      {/* Ambient background glow behind the film */}
       <div
-        className="pointer-events-none absolute left-1/2 top-[38%] h-[620px] w-[1050px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#4F39C8]/20 blur-[140px]"
+        className="pointer-events-none absolute left-1/2 top-[34%] h-[620px] w-[1080px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#6D4AFF]/18 blur-[150px]"
         aria-hidden="true"
       />
 
       <div className="relative z-10 mx-auto max-w-[1440px] px-5 sm:px-10">
-        {/* Compact high-impact header */}
+        {/* Compact editorial header */}
         <div className="flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-end">
           <div>
             <p className="text-[11px] font-semibold tracking-[0.26em] text-[#A78BFA] uppercase">
-              MOTION SHOWREEL · THE CHURNHOUSE
+              BRAND FILM · 1080P HD · UGC &amp; EDITORIAL
             </p>
             <h2 className="font-display mt-2.5 text-[clamp(42px,5.6vw,78px)] uppercase leading-[0.88] tracking-[-0.02em]">
-              STACK YOUR WEATHER.
+              TASTE THE SHIFT.
             </h2>
           </div>
-          <p className="max-w-[420px] text-sm leading-relaxed text-white/70 sm:text-[15px]">
-            Once the barometer drops, the craft takes over. Watch all six
-            sub-zero forecasts come together in our motion reel — churned small,
-            served at exact climate.
+          <p className="max-w-[430px] text-sm leading-relaxed text-white/70 sm:text-[15px]">
+            Beyond the hero stage, it&apos;s cold steel, slow pours, golden-hour
+            streets, and twilight rooftops. Real texture, real hands, real melt.
           </p>
         </div>
 
-        {/* Full-bleed After-Effects-style Launch Film Container */}
-        <div className="group relative mt-10 overflow-hidden rounded-[28px] border border-white/15 bg-[#0C081E] shadow-[0_38px_90px_rgba(0,0,0,0.65)]">
+        {/* Full-bleed 1080p HD UGC Brand Film */}
+        <div className="group relative mt-10 overflow-hidden rounded-[28px] border border-white/15 bg-[#0C081E] shadow-[0_40px_100px_rgba(0,0,0,0.68)]">
           <div className="relative aspect-video w-full overflow-hidden">
             <video
               ref={videoRef}
-              src="/videos/coldfront-showcase.mp4"
-              poster="/videos/coldfront-poster.jpg"
+              src="/videos/coldfront-ugc-film.mp4"
+              poster="/videos/coldfront-ugc-poster.jpg"
               autoPlay
               loop
               muted
               playsInline
               preload="metadata"
-              className="h-full w-full object-cover"
+              className="h-full w-full cursor-pointer object-cover"
               onClick={togglePlay}
             />
 
-            {/* Subtle top/bottom vignette for crisp control contrast */}
             <div
-              className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/65 to-transparent"
+              className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-black/70 to-transparent"
               aria-hidden="true"
             />
 
-            {/* Sleek floating controls */}
             <div className="absolute inset-x-5 bottom-4 flex items-center justify-between sm:inset-x-7 sm:bottom-6">
               <div className="flex items-center gap-2.5 rounded-full border border-white/20 bg-black/45 px-3.5 py-1.5 text-[11px] font-semibold tracking-[0.18em] text-white/90 uppercase backdrop-blur-md">
-                <span className="h-2 w-2 rounded-full bg-[#A78BFA]" />
-                <span>COLDFRONT FILM · 11.7s</span>
+                <span className="h-2 w-2 rounded-full bg-[#FDE047]" />
+                <span>TASTE THE SHIFT · 1080P HD</span>
               </div>
 
               <div className="flex items-center gap-2">
                 <button
                   type="button"
                   onClick={restart}
-                  aria-label="Restart showcase film"
+                  aria-label="Restart brand film"
                   className="flex h-10 w-10 items-center justify-center rounded-full border border-white/25 bg-black/50 text-white backdrop-blur-md transition-transform duration-200 hover:scale-105 hover:bg-black/75 active:scale-95"
                 >
                   <RotateCcw className="h-4 w-4" />
@@ -125,7 +130,7 @@ export default function ChurnhouseSection() {
                 <button
                   type="button"
                   onClick={togglePlay}
-                  aria-label={playing ? "Pause showcase film" : "Play showcase film"}
+                  aria-label={playing ? "Pause brand film" : "Play brand film"}
                   className="flex h-10 items-center gap-2 rounded-full border border-white/30 bg-white px-4 text-xs font-semibold text-[#110A42] transition-transform duration-200 hover:scale-105 active:scale-95"
                 >
                   {playing ? (
@@ -143,6 +148,33 @@ export default function ChurnhouseSection() {
               </div>
             </div>
           </div>
+        </div>
+
+        {/* Pinterest-inspired behind-the-counter filmstrip */}
+        <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5 lg:gap-4">
+          {MOMENTS.map((m) => (
+            <figure
+              key={m.label}
+              className="group relative overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03]"
+            >
+              <div className="aspect-[16/10] w-full overflow-hidden">
+                <img
+                  src={m.src}
+                  alt={m.note}
+                  className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
+                  loading="lazy"
+                />
+              </div>
+              <figcaption className="p-3">
+                <span className="block text-[10px] font-semibold tracking-[0.18em] text-[#C4B5FD] uppercase">
+                  {m.label}
+                </span>
+                <span className="mt-0.5 block truncate text-xs text-white/75">
+                  {m.note}
+                </span>
+              </figcaption>
+            </figure>
+          ))}
         </div>
 
         {/* Elevated glass editorial manifesto strip */}
