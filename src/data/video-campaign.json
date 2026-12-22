@@ -1,0 +1,166 @@
+{
+  "campaign": {
+    "id": "coldfront-taste-the-shift",
+    "brand": "COLDFRONT",
+    "title": "Taste The Shift",
+    "tagline": "Six sub-zero forecasts. Churned small. Served exact.",
+    "format": "24s / 5 SHOTS / 16:9 / 24fps",
+    "aspectRatio": "16:9",
+    "resolution": "1920x1080",
+    "fps": 24,
+    "totalDurationSec": 24,
+    "targetModels": [
+      "veo-3",
+      "gemini-video",
+      "seedance-2.0",
+      "kling-4.0"
+    ],
+    "creativeReferences": [
+      {
+        "platform": "Pinterest",
+        "aesthetic": "Slow-living morning sunlight, travertine stone, linen cuffs, minimalist gold rings, shallow depth-of-field 35mm food photography"
+      },
+      {
+        "platform": "Instagram Reels / TikTok",
+        "aesthetic": "ASMR macro gelato scoop texture, slow-motion glossy caramel pour hook, effortless Copenhagen street-editorial hand-held cone reveal"
+      },
+      {
+        "platform": "Cinema / Editorial",
+        "aesthetic": "Architectural concrete & brushed steel gelato counter with low dry-ice vapor, warm tungsten bokeh, twilight rooftop cheers finale"
+      }
+    ],
+    "colorLogic": {
+      "dominant": "Natural golden-hour warmth transitioning into cool twilight indigo and charcoal obsidian",
+      "accents": ["Roasted ube violet", "Passionfruit amber gold", "Uji matcha sage"]
+    },
+    "audioDirection": {
+      "music": "Minimal warm lo-fi analog synth pad slowly joined by a soft brushed-snare pulse at Shot 3, swelling gently at Shot 5 and resolving on a single crystalline bell tone.",
+      "asmrLayers": [
+        "Crisp steel spade slicing dense chilled gelato",
+        "Thick glossy syrup ribbon pouring onto frozen sorbet",
+        "Ambient cobblestone street breeze and faint café clink",
+        "Soft whisper of dry-ice vapor over cold steel",
+        "Gentle crunch of waffle cones tapping together and distant rooftop dusk ambiance"
+      ]
+    },
+    "globalStyle": "Shot on 35mm Kodak Portra 400 cinema stock, natural lens halation, fine organic film grain, authentic tactile food imperfections, subtle melting sheen, shallow depth of field (f/1.8–f/2.8), zero CGI gloss, zero on-screen text, zero logos, zero watermarks.",
+    "globalNegativePrompt": "text, subtitles, captions, logo, watermark, border, frame, split screen, cartoonish, plastic shine, morphing hands, extra fingers, distorted waffle cone, sudden jump cuts, flashing neon, artificial studio flat lighting"
+  },
+  "shots": [
+    {
+      "shotNumber": 1,
+      "id": "shot-01-scoop",
+      "eyebrow": "01 · TEXTURE",
+      "title": "THE SCOOP.",
+      "subtitle": "Roasted ube & blackberry ripple sliced straight from -12°C marble.",
+      "startTime": "0:00",
+      "endTime": "0:05",
+      "durationSec": 5,
+      "framing": "ECU",
+      "lensMm": 100,
+      "lensType": "macro",
+      "cameraMovement": "Slow steady push-in with subtle handheld breathing",
+      "inputImage": "/images/ugc/scene-1-scoop.jpg",
+      "outputVideo": "/videos/shots/shot-01.mp4",
+      "hasVideoClip": false,
+      "transitionOut": "Match-cut motion on glistening ribbon edge",
+      "action": "A brushed stainless-steel gelato spade slowly presses down and glides forward through dense, velvety roasted ube purple gelato inside a frosted marble pan. A glossy dark blackberry jam ribbon stretches smoothly and curls over the rising scoop ridge. Tiny condensation beads glisten along the cold steel blade rim.",
+      "audio": "No music yet. Pure amplified ASMR sound of the steel spade carving through dense, frosty gelato followed by a delicate wet stretch of blackberry ripple.",
+      "lighting": "Moody cool side rim-light catching micro-ice crystals and glossy berry highlights.",
+      "logicRule": "Single stainless-steel spade only. Gelato keeps dense matte artisanal texture with purple-black marbling throughout. Zero hands obstructing the scoop.",
+      "modelPrompt": "FORMAT: 5s / 1 SHOT / Macro ASMR artisanal gelato scoop reveal. SUBJECT: Anchored to @image_1. A brushed stainless-steel gelato spade inside a frosted marble pan of dense roasted ube and dark blackberry ripple gelato. ENVIRONMENT: Quiet moody boutique churnhouse kitchen counter. STYLE: 100mm macro cinema lens, f/2.0 shallow DOF, cool side rim lighting, 35mm fine grain, zero text or logos. LOGIC RULE: Single steel spade glides continuously forward in one smooth slow motion; dense velvety texture stays consistent with no morphing. --- SHOT 1 — 0:00 to 0:05, ECU, 100mm macro, slow push-in. The steel spade glides smoothly forward into the chilled purple ube gelato, curling up a rich thick ribbon speckled with glossy dark blackberry jam. Subtle cold vapor wisps drift along the frosted pan edge. Pure ASMR carving sound, faint breathy room tone."
+    },
+    {
+      "shotNumber": 2,
+      "id": "shot-02-pour",
+      "eyebrow": "02 · GOLDEN HOUR",
+      "title": "THE POUR.",
+      "subtitle": "Warm amber caramel & passionfruit pulp cascaded in slow sunlight.",
+      "startTime": "0:05",
+      "endTime": "0:10",
+      "durationSec": 5,
+      "framing": "CU",
+      "lensMm": 85,
+      "lensType": "prime",
+      "cameraMovement": "Locked tripod with gentle upward tilt following the stream",
+      "inputImage": "/images/ugc/scene-2-pour.jpg",
+      "outputVideo": "/videos/shots/shot-02.mp4",
+      "hasVideoClip": false,
+      "transitionOut": "Soft warm sunlight flare dissolve",
+      "action": "A clear minimalist glass pitcher tilts slightly higher and pours a continuous, thick, glossy ribbon of amber salted caramel threaded with real passionfruit seeds directly onto two dense scoops of golden mango-yuzu sorbet in a speckled stoneware bowl on travertine stone. The syrup folds gently down the icy curve while warm afternoon window sun backlights the stream.",
+      "audio": "Soft warm analog synth chord fades in beneath the silky, hypnotic glug and drizzle of thick syrup hitting cold sorbet.",
+      "lighting": "Diffused golden-hour window backlighting creating translucent amber shine inside the pour.",
+      "logicRule": "Syrup stream remains continuous from pitcher lip to sorbet scoop. Honeycomb crumbs and fresh mint sprig stay untouched on the travertine table.",
+      "modelPrompt": "FORMAT: 5s / 1 SHOT / Golden-hour slow-motion syrup pour. SUBJECT: Anchored to @image_1. Clear glass pitcher pouring thick amber salted caramel and passionfruit seed syrup over golden mango-yuzu sorbet in a ceramic bowl. ENVIRONMENT: Sun-drenched travertine stone table by a window, honeycomb crumbs and fresh mint sprig resting beside the bowl. STYLE: 85mm cinema lens, f/1.8 shallow DOF, warm afternoon backlight, Kodak Portra 400 grain, zero text or logos. LOGIC RULE: Continuous smooth syrup ribbon with realistic fluid gravity; props remain stationary on the table. --- SHOT 1 — 0:00 to 0:05, CU, 85mm, locked with subtle slow upward breath. Warm glossy amber caramel threaded with dark passionfruit seeds pours in a hypnotic slow ribbon from the glass pitcher onto the golden sorbet, cascading gently around the icy dome as sunbeams catch the liquid sheen."
+    },
+    {
+      "shotNumber": 3,
+      "id": "shot-03-street",
+      "eyebrow": "03 · ON THE STREET",
+      "title": "THE CRUNCH.",
+      "subtitle": "Golden-hour matcha pistachio held on sunlit cobblestone.",
+      "startTime": "0:10",
+      "endTime": "0:15",
+      "durationSec": 5,
+      "framing": "MS",
+      "lensMm": 35,
+      "lensType": "handheld",
+      "cameraMovement": "Organic handheld walking sway, shallow focus locked on cone",
+      "inputImage": "/images/ugc/scene-3-street.jpg",
+      "outputVideo": "/videos/shots/shot-03.mp4",
+      "hasVideoClip": false,
+      "transitionOut": "Natural whip-pass behind passing café shadow",
+      "action": "A candid waist-level POV: a hand wearing minimalist gold rings and a cream linen cuff slowly rotates a crisp handmade waffle cone holding matcha green tea and roasted pistachio gelato, raising it slightly into a beam of late-afternoon sunlight. A single tiny creamy droplet begins to soften along the side while pedestrians and European café chairs drift softly blurred behind.",
+      "audio": "Light brushed-snare pulse enters softly. Natural ambient breeze, faint distant café chatter, gentle clink of porcelain cups.",
+      "lighting": "Effortless late-afternoon golden backlighting catching the crisp waffle grid and linen weave.",
+      "logicRule": "Same single hand with minimalist gold rings and cream linen sleeve throughout. Exactly five natural fingers. Background pedestrians move naturally without distracting focus.",
+      "modelPrompt": "FORMAT: 5s / 1 SHOT / Candid UGC street-editorial cone reveal. SUBJECT: Anchored to @image_1. Stylish hand wearing minimalist gold rings and cream linen cuff holding a double-scoop matcha and roasted pistachio waffle cone. ENVIRONMENT: Sunlit European cobblestone café street with outdoor bistro chairs softly blurred in golden bokeh. STYLE: 35mm film handheld, natural Kodak Portra warmth, effortless Copenhagen editorial UGC aesthetic, zero text or logos. LOGIC RULE: Focus stays strictly locked on the ice cream cone; natural five-finger hand anatomy; slow smooth wrist rotation only. --- SHOT 1 — 0:00 to 0:05, MS, 35mm, subtle handheld sway. The hand slowly turns the matcha pistachio waffle cone slightly toward the warm sunbeam so light catches the crushed pistachios and melting cream edge while café life drifts softly out of focus behind."
+    },
+    {
+      "shotNumber": 4,
+      "id": "shot-04-counter",
+      "eyebrow": "04 · AFTER DARK",
+      "title": "THE CHILL.",
+      "subtitle": "Black sesame & smoked cacao served in cold vapor at -18°C.",
+      "startTime": "0:15",
+      "endTime": "0:19",
+      "durationSec": 4,
+      "framing": "MS",
+      "lensMm": 50,
+      "lensType": "prime",
+      "cameraMovement": "Slow deliberate slider arc left-to-right",
+      "inputImage": "/images/ugc/scene-4-counter.jpg",
+      "outputVideo": "/videos/shots/shot-04.mp4",
+      "hasVideoClip": false,
+      "transitionOut": "Deep dusk fade-through matching warm tungsten bokeh",
+      "action": "Across an architectural concrete and brushed stainless-steel ice cream counter, delicate wisps of cold dry-ice vapor curl slowly past a minimalist matte-black stand holding a charcoal waffle cone of black sesame and smoked dark chocolate gelato. Warm tungsten pendant lamps glow softly in the deep blurred background while specular steel highlights glide across the counter edge.",
+      "audio": "Music strips back briefly to a deep warm bass hum and the soft whisper of cold dry-ice mist drifting across metal.",
+      "lighting": "Chiaroscuro architectural contrast with cool rim highlight on dark chocolate and warm distant tungsten globes.",
+      "logicRule": "Cone stand, tasting spoons, and pendant lamps stay fixed in architectural geometry. Vapor moves gently and continuously left to right.",
+      "modelPrompt": "FORMAT: 4s / 1 SHOT / Moody architectural gelato lab counter. SUBJECT: Anchored to @image_1. Matte charcoal waffle cone with black sesame and smoked dark chocolate gelato resting in a black minimalist metal stand. ENVIRONMENT: Brushed stainless-steel and concrete boutique counter with two glass tasting spoons and warm blurred tungsten pendant lamps. STYLE: 50mm f/1.4 cinema lens, high-fashion architectural mood, rich blacks, crisp specular highlights, zero text or logos. LOGIC RULE: All counter props remain fixed in position; only the camera arcs smoothly and cold vapor drifts low across steel. --- SHOT 1 — 0:00 to 0:04, MS, 50mm, slow left-to-right slider arc. Delicate low-lying wisps of cold vapor glide slowly across the brushed steel strip around the charcoal waffle cone while soft warm highlights shimmer on the tasting spoons."
+    },
+    {
+      "shotNumber": 5,
+      "id": "shot-05-rooftop",
+      "eyebrow": "COLDFRONT",
+      "title": "TASTE THE SHIFT.",
+      "subtitle": "Six sub-zero forecasts. Churned daily. Served exact.",
+      "startTime": "0:19",
+      "endTime": "0:24",
+      "durationSec": 5,
+      "framing": "MS",
+      "lensMm": 50,
+      "lensType": "prime",
+      "cameraMovement": "Slow gentle pull-back revealing glowing twilight skyline",
+      "inputImage": "/images/ugc/scene-5-rooftop.jpg",
+      "outputVideo": "/videos/shots/shot-05.mp4",
+      "hasVideoClip": false,
+      "transitionOut": "Hold cleanly for end-card loop back to Shot 1",
+      "action": "Two young friends' hands gently bring their artisanal waffle cones together — vibrant purple ube blackberry on the left and golden saffron honeycomb on the right — tapping softly in a relaxed celebratory cheers before easing slightly apart as the camera glides slowly back to take in twinkling twilight city bokeh and warm string lights.",
+      "audio": "Music swells warmly into a clean resolved chord with a soft crystalline chime on the cone tap, blending with gentle dusk rooftop ambiance.",
+      "lighting": "Dreamy blue-hour twilight sky balanced with warm amber string-light bokeh and soft rim illumination on both scoops.",
+      "logicRule": "Two distinct hands (left with woven bracelet, right with silver watch). Natural five-finger anatomy. Single gentle cheers tap, then calm settled hold.",
+      "modelPrompt": "FORMAT: 5s / 1 SHOT / Twilight rooftop lifestyle finale. SUBJECT: Anchored to @image_1. Two friends' hands holding a purple ube blackberry waffle cone (left, woven bracelet) and a golden saffron honeycomb waffle cone (right, silver watch). ENVIRONMENT: Modern rooftop terrace at twilight overlooking glowing city skyline bokeh lights and warm string lights. STYLE: 50mm cinema lens, f/1.8 shallow DOF, dreamy blue-hour and warm tungsten balance, 35mm film grain, zero text or logos. LOGIC RULE: Preserve exact hands, bracelet, watch, and cone colors; gentle single cheers motion only with natural smooth physics. --- SHOT 1 — 0:00 to 0:05, MS, 50mm, slow pull-back. The two hands gently bring the purple and golden waffle cones together in a soft celebratory cheers, pause warmly for a beat against the shimmering city dusk lights, then ease slightly apart as the twilight skyline breathes softly out of focus."
+    }
+  ]
+}
