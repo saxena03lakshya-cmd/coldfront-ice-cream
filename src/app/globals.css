@@ -81,6 +81,81 @@ body {
   background-size: 24px 24px;
 }
 
+/* Weather atmosphere animations */
+@keyframes rain-fall {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(14deg);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.75;
+  }
+  85% {
+    opacity: 0.55;
+  }
+  100% {
+    transform: translate3d(-120px, 125vh, 0) rotate(14deg);
+    opacity: 0;
+  }
+}
+
+.rain-streak {
+  animation: rain-fall 1.3s linear infinite;
+}
+
+@keyframes mote-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0px, 0) scale(1);
+    opacity: 0.35;
+  }
+  50% {
+    transform: translate3d(18px, -26px, 0) scale(1.25);
+    opacity: 0.85;
+  }
+}
+
+.mote-drift {
+  animation: mote-float 7.5s ease-in-out infinite;
+}
+
+@keyframes lightning-flash {
+  0%,
+  84%,
+  100% {
+    opacity: 0;
+  }
+  86% {
+    opacity: 0.9;
+  }
+  88% {
+    opacity: 0.15;
+  }
+  90% {
+    opacity: 0.75;
+  }
+  93% {
+    opacity: 0;
+  }
+}
+
+.lightning-pulse {
+  animation: lightning-flash 6.2s ease-in-out infinite;
+}
+
+.lightning-bolt {
+  animation: lightning-flash 6.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rain-streak,
+  .mote-drift,
+  .lightning-pulse,
+  .lightning-bolt {
+    animation: none !important;
+  }
+}
+
 /* Custom sleek scrollbar */
 ::-webkit-scrollbar {
   width: 8px;

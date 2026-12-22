@@ -6,6 +6,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
 import type { Forecast } from "@/data/forecasts";
 import TempStamp from "./TempStamp";
+import WeatherAtmosphere from "./WeatherAtmosphere";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -14,6 +15,44 @@ interface ForecastHeroProps {
   activeIndex: number;
   onActiveChange: (index: number) => void;
   onBuildForecast: (forecast: Forecast) => void;
+}
+
+/**
+ * Generates an organic wavy vertical clip-path polygon matching the liquid-melt
+ * wipe transition seen in the reference reel (sweeping left -> right with soft waves).
+ * progress: 0 = hidden off-left, 1 = completely covering viewport.
+ */
+function liquidWaveClipPath(progress: number): string {
+  if (progress <= 0.001) return "polygon(0% 0%, 0% 0%, 0% 100%, 0% 100%)";
+  if (progress >= 0.999) return "polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)";
+
+  const baseX = progress * 116 - 8; // sweeps -8% -> 108%
+  const amp = 8.5 * Math.sin(progress * Math.PI); // peaks mid-transition, flattens at ends
+  const pts: string[] = ["0% 0%"];
+  const steps = 14;
+  for (let i = 0; i <= steps; i++) {
+    const t = i / steps;
+    const y = t * 100;
+    const wave =
+      Math.sin(t * Math.PI * 3.2 + progress * 6.0) * amp +
+      Math.cos(t * Math.PI * 6.0 - progress * 4.0) * (amp * 0.42);
+    const x = Math.max(0, Math.min(100, baseX + wave));
+    pts.push(`${x.toFixed(1)}% ${y.toFixed(1)}%`);
+  }
+  pts.push("0% 100%");
+  return `polygon(${pts.join(", ")})`;
+}
+
+/**
+ * Smooth 3D pop-out curve: as the cone enters (delta goes -1 -> 0), it jumps
+ * sharply forward out of the screen (scale 0.56 -> 1.12 -> 1.0, translateZ 0 -> 140px).
+ */
+function popOutScale(absDelta: number): number {
+  if (absDelta >= 1) return 0.56;
+  const t = 1 - absDelta; // 0 at edge, 1 at center
+  // Smooth ease-out-back overshoot peak near t = 0.85
+  const overshoot = Math.sin(t * Math.PI) * 0.14 * t;
+  return 0.58 + t * 0.46 + overshoot;
 }
 
 export default function ForecastHero({
@@ -25,12 +64,11 @@ export default function ForecastHero({
   const trackRef = useRef<HTMLDivElement>(null);
   const tiltRef = useRef<HTMLDivElement>(null);
   const stampRotateRef = useRef<HTMLDivElement>(null);
-  const [scrollProg, setScrollProg] = useState(0); // 0 to forecasts.length - 1
+  const [scrollProg, setScrollProg] = useState(0); // 0 .. count - 1
   const lastIndexRef = useRef(activeIndex);
 
   const count = forecasts.length;
 
-  // Bind continuous scroll progress across the 600svh sticky track
   useEffect(() => {
     const track = trackRef.current;
     if (!track) return;
@@ -46,7 +84,7 @@ export default function ForecastHero({
 
         if (stampRotateRef.current) {
           gsap.set(stampRotateRef.current, {
-            rotation: self.progress * 360,
+            rotation: self.progress * 420,
           });
         }
 
@@ -72,17 +110,14 @@ export default function ForecastHero({
     window.scrollTo({ top: targetY, behavior: "smooth" });
   };
 
-  // Keyboard arrow navigation scrolls smoothly between forecasts while near the hero
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
       const track = trackRef.current;
       if (!track || window.scrollY > track.offsetHeight) return;
-      if (e.key === "ArrowRight" || e.key === "ArrowDown") {
-        if (e.key === "ArrowRight") {
-          e.preventDefault();
-          scrollToForecast(lastIndexRef.current + 1);
-        }
+      if (e.key === "ArrowRight") {
+        e.preventDefault();
+        scrollToForecast(lastIndexRef.current + 1);
       } else if (e.key === "ArrowLeft") {
         e.preventDefault();
         scrollToForecast(lastIndexRef.current - 1);
@@ -92,7 +127,7 @@ export default function ForecastHero({
     return () => window.removeEventListener("keydown", onKeyDown);
   });
 
-  // Subtle 3D mouse-move tilt on the cone stage
+  // Dramatic 3D mouse-move tilt + lift out of screen
   const handleMouseMove = (e: React.MouseEvent<HTMLElement>) => {
     if (!tiltRef.current) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -100,11 +135,12 @@ export default function ForecastHero({
     const nx = (e.clientX - rect.left) / rect.width - 0.5;
     const ny = (e.clientY - rect.top) / rect.height - 0.5;
     gsap.to(tiltRef.current, {
-      rotateY: nx * 12,
-      rotateX: -ny * 8,
-      x: nx * 18,
-      y: ny * 12,
-      duration: 0.7,
+      rotateY: nx * 18,
+      rotateX: -ny * 12,
+      z: 60,
+      x: nx * 24,
+      y: ny * 16,
+      duration: 0.65,
       ease: "power2.out",
       overwrite: "auto",
     });
@@ -115,6 +151,7 @@ export default function ForecastHero({
     gsap.to(tiltRef.current, {
       rotateY: 0,
       rotateX: 0,
+      z: 0,
       x: 0,
       y: 0,
       duration: 0.9,
@@ -123,6 +160,11 @@ export default function ForecastHero({
     });
   };
 
+  const baseIdx = Math.floor(scrollProg);
+  const nextIdx = Math.min(count - 1, baseIdx + 1);
+  const frac = scrollProg - baseIdx; // 0..1 liquid wipe progress between baseIdx and nextIdx
+  const baseForecast = forecasts[baseIdx];
+  const nextForecast = forecasts[nextIdx];
   const active = forecasts[activeIndex];
   const progressPct = (scrollProg / (count - 1)) * 100;
 
@@ -131,41 +173,59 @@ export default function ForecastHero({
       id="forecasts"
       ref={trackRef}
       className="relative w-full"
-      style={{ height: `${count * 95}svh` }}
+      style={{ height: `${count * 100}svh` }}
     >
-      {/* Sticky full-viewport cinematic stage */}
       <section
         onMouseMove={handleMouseMove}
         onMouseLeave={handleMouseLeave}
         className="sticky top-0 flex h-[100svh] w-full flex-col justify-between overflow-hidden pt-20 pb-6 sm:pt-24 sm:pb-8"
         style={{
           color: active.ink,
-          transition: "color 350ms ease",
-          perspective: "1200px",
+          transition: "color 320ms ease",
+          perspective: "1400px",
         }}
       >
-        {/* Crossfading seamless background layers driven continuously by scroll */}
-        {forecasts.map((f, idx) => {
-          const delta = Math.abs(scrollProg - idx);
-          const opacity = Math.max(0, 1 - delta);
-          if (opacity <= 0.005) return null;
-          return (
-            <div
-              key={`bg-${f.id}`}
-              className="pointer-events-none absolute inset-0 -z-20"
-              style={{
-                background: f.bgGradient,
-                opacity,
-                willChange: "opacity",
-              }}
-              aria-hidden="true"
-            />
-          );
-        })}
+        {/* BASE forecast background */}
+        <div
+          className="pointer-events-none absolute inset-0 -z-20"
+          style={{ background: baseForecast.bgGradient }}
+          aria-hidden="true"
+        />
+
+        {/* LIQUID-MELT WAVE WIPE revealing the next forecast color underneath */}
+        {nextIdx !== baseIdx && frac > 0.01 && (
+          <div
+            className="pointer-events-none absolute inset-0 -z-10"
+            style={{
+              background: nextForecast.bgGradient,
+              clipPath: liquidWaveClipPath(frac),
+              WebkitClipPath: liquidWaveClipPath(frac),
+              willChange: "clip-path",
+            }}
+            aria-hidden="true"
+          />
+        )}
+
+        {/* Glowing liquid edge mist sweep */}
+        {nextIdx !== baseIdx && frac > 0.02 && frac < 0.98 && (
+          <div
+            className="pointer-events-none absolute inset-y-0 -z-10 w-36 blur-[44px]"
+            style={{
+              left: `calc(${frac * 100}% - 72px)`,
+              background: nextForecast.glowColor,
+              opacity: Math.sin(frac * Math.PI) * 0.9,
+              willChange: "left, opacity",
+            }}
+            aria-hidden="true"
+          />
+        )}
+
+        {/* Weather-specific atmospheric effects (rain, lightning, sun rays, motes) */}
+        <WeatherAtmosphere id={active.id} />
 
         {/* Ambient atmosphere radial bloom behind cone */}
         <div
-          className="pointer-events-none absolute left-1/2 top-1/2 -z-10 h-[680px] w-[680px] -translate-x-1/2 -translate-y-1/2 rounded-full blur-[120px] transition-colors duration-500"
+          className="pointer-events-none absolute left-1/2 top-1/2 -z-10 h-[720px] w-[720px] -translate-x-1/2 -translate-y-1/2 rounded-full blur-[125px] transition-colors duration-500"
           style={{ backgroundColor: active.glowColor }}
           aria-hidden="true"
         />
@@ -174,9 +234,9 @@ export default function ForecastHero({
           aria-hidden="true"
         />
 
-        {/* Giant two-line kinetic backdrop wordmarks (scroll-linked horizontal glide!) */}
+        {/* GIANT TWO-LINE KINETIC WORDMARKS (behind the cone!) */}
         <div
-          className="pointer-events-none absolute inset-0 z-0 flex items-center justify-center overflow-hidden select-none"
+          className="pointer-events-none absolute inset-0 z-[2] flex items-center justify-center overflow-hidden select-none"
           aria-hidden="true"
         >
           {forecasts.map((f, idx) => {
@@ -184,28 +244,33 @@ export default function ForecastHero({
             const abs = Math.abs(delta);
             const opacity = Math.max(0, 1 - abs * 1.15);
             if (opacity <= 0.01) return null;
+            const wordScale = 1 + abs * 0.14;
             return (
               <div
                 key={`word-${f.id}`}
                 className="absolute inset-0 flex flex-col items-center justify-center"
-                style={{ opacity, willChange: "transform, opacity" }}
+                style={{
+                  opacity,
+                  transform: `scale(${wordScale})`,
+                  willChange: "transform, opacity",
+                }}
               >
                 <div
-                  className="font-display text-center uppercase leading-[0.80] tracking-[-0.025em] whitespace-nowrap"
+                  className="font-display text-center uppercase leading-[0.79] tracking-[-0.025em] whitespace-nowrap"
                   style={{
-                    fontSize: "clamp(104px, 24vw, 315px)",
+                    fontSize: "clamp(108px, 25vw, 325px)",
                     color: f.wordColor,
-                    transform: `translate3d(${-delta * 10}%, 0, 0)`,
+                    transform: `translate3d(${-delta * 14}%, 0, 0)`,
                   }}
                 >
                   {f.wordTop}
                 </div>
                 <div
-                  className="font-display -mt-[0.04em] text-center uppercase leading-[0.80] tracking-[-0.025em] whitespace-nowrap"
+                  className="font-display -mt-[0.04em] text-center uppercase leading-[0.79] tracking-[-0.025em] whitespace-nowrap"
                   style={{
-                    fontSize: "clamp(104px, 24vw, 315px)",
+                    fontSize: "clamp(108px, 25vw, 325px)",
                     color: f.wordColor,
-                    transform: `translate3d(${delta * 10}%, 0, 0)`,
+                    transform: `translate3d(${delta * 14}%, 0, 0)`,
                   }}
                 >
                   {f.wordBottom}
@@ -215,23 +280,27 @@ export default function ForecastHero({
           })}
         </div>
 
-        {/* Main 3-column stage grid */}
-        <div className="relative z-10 mx-auto grid w-full max-w-[1440px] flex-1 grid-cols-1 items-center gap-4 px-5 sm:px-10 lg:grid-cols-12">
-          {/* LEFT EDITORIAL COLUMN */}
+        {/* MAIN 3-COLUMN STAGE GRID */}
+        <div
+          className="relative z-10 mx-auto grid w-full max-w-[1440px] flex-1 grid-cols-1 items-center gap-4 px-5 sm:px-10 lg:grid-cols-12"
+          style={{ transformStyle: "preserve-3d" }}
+        >
+          {/* LEFT EDITORIAL COLUMN with clipped upward headline reveal */}
           <div className="order-2 relative min-h-[210px] lg:order-1 lg:col-span-4 lg:min-h-[320px]">
             {forecasts.map((f, idx) => {
               const delta = scrollProg - idx;
               const abs = Math.abs(delta);
-              const opacity = Math.max(0, 1 - abs * 1.55);
+              const opacity = Math.max(0, 1 - abs * 1.65);
               const isInteractive = abs < 0.45;
               if (opacity <= 0.01) return null;
+              const revealPct = Math.min(100, abs * 130);
               return (
                 <div
                   key={`copy-${f.id}`}
                   className="absolute inset-x-0 top-1/2 -translate-y-1/2 flex flex-col items-start"
                   style={{
                     opacity,
-                    transform: `translate3d(0, calc(-50% + ${delta * -36}px), 0)`,
+                    transform: `translate3d(0, calc(-50% + ${delta * -42}px), 0)`,
                     pointerEvents: isInteractive ? "auto" : "none",
                     willChange: "transform, opacity",
                   }}
@@ -239,10 +308,18 @@ export default function ForecastHero({
                   <p className="text-[11px] font-semibold tracking-[0.22em] uppercase opacity-75">
                     FORECAST {f.indexLabel} / 0{count} · {f.name}
                   </p>
-                  <h1 className="font-display mt-2.5 text-[clamp(38px,5.2vw,72px)] uppercase leading-[0.89] tracking-[-0.015em]">
-                    <span className="block">{f.headline[0]}</span>
-                    <span className="block">{f.headline[1]}</span>
-                  </h1>
+                  <div className="mt-2.5 overflow-hidden">
+                    <h1
+                      className="font-display text-[clamp(38px,5.2vw,72px)] uppercase leading-[0.89] tracking-[-0.015em]"
+                      style={{
+                        clipPath: `inset(0 0 ${revealPct * 0.65}% 0)`,
+                        transform: `translate3d(0, ${delta * -18}px, 0)`,
+                      }}
+                    >
+                      <span className="block">{f.headline[0]}</span>
+                      <span className="block">{f.headline[1]}</span>
+                    </h1>
+                  </div>
                   <p
                     className="mt-3.5 max-w-[360px] text-sm leading-relaxed sm:text-[15px]"
                     style={{ color: f.mutedInk }}
@@ -291,23 +368,30 @@ export default function ForecastHero({
             })}
           </div>
 
-          {/* CENTER PHOTOREALISTIC CONE STAGE */}
-          <div className="order-1 flex items-center justify-center lg:order-2 lg:col-span-5">
+          {/* CENTER 3D "JUMP OUT OF SCREEN" CONE STAGE */}
+          <div
+            className="order-1 flex items-center justify-center lg:order-2 lg:col-span-5"
+            style={{ transformStyle: "preserve-3d" }}
+          >
             <div
               ref={tiltRef}
-              className="relative flex h-[340px] w-full max-w-[340px] items-center justify-center sm:h-[480px] sm:max-w-[460px] lg:h-[620px] lg:max-w-[580px]"
+              className="relative flex h-[360px] w-full max-w-[360px] items-center justify-center sm:h-[500px] sm:max-w-[490px] lg:h-[650px] lg:max-w-[610px]"
               style={{ transformStyle: "preserve-3d", willChange: "transform" }}
             >
               {forecasts.map((f, idx) => {
-                const delta = scrollProg - idx; // negative when coming up, 0 when centered, positive when leaving
+                const delta = scrollProg - idx; // -1 entering, 0 centered, +1 leaving
                 const abs = Math.abs(delta);
-                const opacity = Math.max(0, 1 - abs * 1.25);
+                const opacity = Math.max(0, 1 - abs * 1.18);
                 if (opacity <= 0.01) return null;
 
-                const scale = Math.max(0.72, 1.04 - abs * 0.24);
-                const translateY = delta * -18; // vh-like smooth vertical sweep
-                const rotateZ = delta * -10; // smooth 3D rotation as you scroll!
-                const rotateY = delta * 24;
+                // TRUE 3D POP-OUT: lifts toward the viewer with overshoot + tilt + growing shadow!
+                const scale = popOutScale(abs);
+                const translateZ = Math.max(-220, 160 - abs * 360);
+                const translateY = delta * -22;
+                const rotateZ = delta * -14;
+                const rotateY = delta * 34;
+                const rotateX = Math.abs(delta) * -12;
+                const blurPx = abs > 0.35 ? (abs - 0.35) * 8 : 0;
 
                 return (
                   <div
@@ -315,20 +399,22 @@ export default function ForecastHero({
                     className="pointer-events-none absolute inset-0 flex items-center justify-center"
                     style={{
                       opacity,
-                      transform: `translate3d(0, ${translateY}%, 0) scale(${scale}) rotateZ(${rotateZ}deg) rotateY(${rotateY}deg)`,
-                      willChange: "transform, opacity",
+                      transform: `translate3d(0, ${translateY}%, ${translateZ}px) scale(${scale}) rotateX(${rotateX}deg) rotateY(${rotateY}deg) rotateZ(${rotateZ}deg)`,
+                      filter: blurPx > 0.2 ? `blur(${blurPx.toFixed(1)}px)` : undefined,
+                      transformStyle: "preserve-3d",
+                      willChange: "transform, opacity, filter",
                     }}
                   >
                     <img
                       src={f.image}
                       alt={`${f.name} — ${f.lead}`}
-                      className={`max-h-[96%] max-w-[96%] select-none object-contain ${
+                      className={`max-h-[98%] max-w-[98%] select-none object-contain ${
                         f.isCutout
-                          ? "drop-shadow-[0_34px_52px_rgba(0,0,0,0.38)]"
+                          ? "drop-shadow-[0_48px_68px_rgba(0,0,0,0.48)]"
                           : "cone-stage-mask rounded-full"
                       }`}
                       draggable={false}
-                      loading={idx === 0 ? "eager" : "lazy"}
+                      loading={idx <= 1 ? "eager" : "lazy"}
                     />
                   </div>
                 );
@@ -376,7 +462,6 @@ export default function ForecastHero({
 
         {/* BOTTOM SCROLL PROGRESS & CONTROLS BAR */}
         <div className="relative z-20 mx-auto mt-2 flex w-full max-w-[1440px] items-center justify-between px-5 sm:px-10">
-          {/* Continuous scroll progress counter & clickable track */}
           <div className="flex items-center gap-4">
             <span className="font-mono text-xs font-semibold tracking-wider tabular-nums">
               {active.indexLabel} / 0{count}
@@ -417,7 +502,6 @@ export default function ForecastHero({
             SCROLL TO CHANGE THE WEATHER
           </p>
 
-          {/* Prev / Next scroll-to-forecast controls */}
           <div className="flex items-center gap-2.5">
             <button
               type="button"
