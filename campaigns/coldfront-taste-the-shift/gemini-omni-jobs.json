@@ -1,0 +1,42 @@
+[
+  {
+    "prompt": "Use this image as the starting frame. In a single unbroken continuous shot, no scene cuts, extreme 100mm macro cinema lens: the brushed stainless-steel gelato spade glides slowly and smoothly forward through the dense velvety purple ube gelato inside the frosted marble pan, curling up a rich thick scoop edge while glossy dark blackberry jam ribbons stretch delicately across the cold textured surface. Subtle wisps of icy vapor drift along the frosted steel pan rim under moody side rim lighting. Sound design: pure close-up ASMR carving sound of cold steel slicing dense artisan gelato, delicate wet berry ripple stretch, quiet room tone. No dialogue, no text, no logos.",
+    "first_frame": "public/images/ugc/scene-1-scoop.jpg",
+    "duration": 5,
+    "aspect_ratio": "16:9",
+    "resolution": "1080p",
+    "output": "public/videos/shots/shot-01.mp4"
+  },
+  {
+    "prompt": "Use this image as the starting frame. In a single unbroken continuous shot, no scene cuts, 85mm shallow depth-of-field cinema lens: the clear glass pitcher pours a smooth, continuous thick ribbon of glossy amber salted caramel threaded with real dark passionfruit seeds directly onto the golden mango-yuzu sorbet in the speckled stoneware bowl. Warm afternoon golden-hour window sunlight backlights the translucent amber stream as syrup folds gently down the icy dome. Honeycomb crumbs and fresh mint sprig stay completely still on the travertine table. Sound design: hypnotic silky liquid pour hitting frozen sorbet beneath a soft warm analog synth pad. No dialogue, no text, no logos.",
+    "first_frame": "public/images/ugc/scene-2-pour.jpg",
+    "duration": 5,
+    "aspect_ratio": "16:9",
+    "resolution": "1080p",
+    "output": "public/videos/shots/shot-02.mp4"
+  },
+  {
+    "prompt": "Use this image as the starting frame. In a single unbroken continuous shot, no scene cuts, 35mm Kodak Portra handheld film look: the stylish hand wearing minimalist gold rings and a cream linen cuff slowly rotates the waffle cone of matcha green tea and roasted pistachio gelato slightly into the warm late-afternoon sunbeam. A single tiny creamy droplet softens along the pistachio edge while European cobblestone café life drifts softly blurred in golden bokeh behind. Keep focus strictly locked on the cone and preserve exact natural five-finger hand anatomy. Sound design: light brushed-snare pulse fading in gently, soft street breeze, distant porcelain café clinks. No dialogue, no text, no logos.",
+    "first_frame": "public/images/ugc/scene-3-street.jpg",
+    "duration": 5,
+    "aspect_ratio": "16:9",
+    "resolution": "1080p",
+    "output": "public/videos/shots/shot-03.mp4"
+  },
+  {
+    "prompt": "Use this image as the starting frame. In a single unbroken continuous shot, no scene cuts, 50mm f/1.4 cinema lens: the camera performs a slow, deliberate left-to-right slider arc across the architectural concrete and brushed stainless-steel counter. Delicate low-lying wisps of cold dry-ice vapor glide continuously past the matte-black metal stand holding the charcoal black sesame and dark chocolate waffle cone, while specular highlights shimmer across the two glass tasting spoons and warm tungsten pendant lamps glow softly in dark bokeh behind. Counter props remain completely stationary. Sound design: deep minimal warm bass hum and the soft whisper of cold mist drifting across brushed steel. No dialogue, no text, no logos.",
+    "first_frame": "public/images/ugc/scene-4-counter.jpg",
+    "duration": 4,
+    "aspect_ratio": "16:9",
+    "resolution": "1080p",
+    "output": "public/videos/shots/shot-04.mp4"
+  },
+  {
+    "prompt": "Use this image as the starting frame. In a single unbroken continuous shot, no scene cuts, 50mm cinema lens at twilight: the two friends' hands gently bring their artisanal waffle cones — purple ube blackberry on the left (woven bracelet) and golden saffron honeycomb on the right (silver watch) — together in one soft celebratory cheers tap, pause warmly against the glowing dusk city skyline bokeh, then ease slightly apart as the camera pulls gently back to breathe in the twilight lights. Preserve exact hands, accessories, and cone flavors with smooth natural physics. Sound design: warm synth chord swelling gently with a soft crystalline chime on the gentle tap and subtle evening rooftop breeze. No dialogue, no text, no logos.",
+    "first_frame": "public/images/ugc/scene-5-rooftop.jpg",
+    "duration": 5,
+    "aspect_ratio": "16:9",
+    "resolution": "1080p",
+    "output": "public/videos/shots/shot-05.mp4"
+  }
+]
