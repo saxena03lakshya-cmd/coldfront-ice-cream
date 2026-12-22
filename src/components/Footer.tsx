@@ -101,7 +101,7 @@ export default function Footer() {
         </div>
 
         <div className="mt-6 flex flex-col items-center justify-between gap-2 text-[11px] tracking-wider text-white/45 sm:flex-row">
-          <span>© {new Date().getFullYear()} COLDFRONT ICE CREAM STUDIO</span>
+          <span>© 2026 COLDFRONT ICE CREAM STUDIO</span>
           <span>STACK YOUR WEATHER · ALL FORECASTS CHURNED FRESH</span>
         </div>
       </div>
