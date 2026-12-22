@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useState } from "react";
-import { ArrowUpRight } from "lucide-react";
+import React, { useEffect, useRef, useState } from "react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, MoveHorizontal } from "lucide-react";
 import type { Forecast } from "@/data/forecasts";
 
 interface CollectionSectionProps {
@@ -11,150 +11,210 @@ interface CollectionSectionProps {
   onBuild: (forecast: Forecast) => void;
 }
 
-const FILTERS = ["All", "Dairy", "Sorbet", "Plant"] as const;
-type FilterType = (typeof FILTERS)[number];
-
 export default function CollectionSection({
   forecasts,
-  activeId,
   onPreview,
   onBuild,
 }: CollectionSectionProps) {
-  const [filter, setFilter] = useState<FilterType>("All");
+  const count = forecasts.length;
+  const stepDeg = 360 / count;
 
-  const visible =
-    filter === "All"
-      ? forecasts
-      : forecasts.filter((f) => f.base === filter);
+  const [angle, setAngle] = useState(0); // current ring rotation in degrees
+  const [dragging, setDragging] = useState(false);
+  const [hovered, setHovered] = useState(false);
+  const dragStartX = useRef(0);
+  const dragStartAngle = useRef(0);
+
+  // Smooth slow auto-orbit when idle
+  useEffect(() => {
+    if (dragging || hovered) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const id = window.setInterval(() => {
+      setAngle((prev) => prev - 0.14);
+    }, 16);
+    return () => window.clearInterval(id);
+  }, [dragging, hovered]);
+
+  // Compute front-most forecast index from current angle
+  const normalized = ((-angle % 360) + 360) % 360;
+  const frontIdx = Math.round(normalized / stepDeg) % count;
+  const front = forecasts[frontIdx];
+
+  const snapTo = (idx: number) => {
+    const target = -idx * stepDeg;
+    // Choose shortest rotation path
+    const diff = ((((target - angle) % 360) + 540) % 360) - 180;
+    setAngle((prev) => prev + diff);
+  };
+
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    setDragging(true);
+    dragStartX.current = e.clientX;
+    dragStartAngle.current = angle;
+    e.currentTarget.setPointerCapture(e.pointerId);
+  };
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!dragging) return;
+    const dx = e.clientX - dragStartX.current;
+    setAngle(dragStartAngle.current + dx * 0.35);
+  };
+
+  const handlePointerUp = () => {
+    if (!dragging) return;
+    setDragging(false);
+    // Snap cleanly to nearest cone
+    const nearest = Math.round((-angle) / stepDeg) * stepDeg;
+    setAngle(-nearest);
+  };
 
   return (
     <section
       id="collection"
-      className="relative w-full bg-[#090811] py-20 text-[#F5F3FF] sm:py-28"
+      className="relative flex min-h-[100svh] w-full flex-col justify-between overflow-hidden bg-[#07060F] py-20 text-[#F5F3FF] select-none sm:py-24"
     >
-      <div className="mx-auto max-w-[1440px] px-5 sm:px-10">
-        {/* Clean editorial store header + underline filter tabs */}
-        <div className="flex flex-col justify-between gap-6 border-b border-white/15 pb-8 lg:flex-row lg:items-end">
-          <div>
-            <p className="font-mono text-[11px] font-semibold tracking-[0.24em] text-[#A78BFA] uppercase">
-              FLAGSHIP COUNTER · 12L DAILY RUNS
-            </p>
-            <h2 className="font-display mt-2 text-[clamp(44px,5.8vw,84px)] uppercase leading-[0.86] tracking-[-0.02em]">
-              THE 06 FORECASTS
-            </h2>
-          </div>
+      {/* Dynamic radiant 3D spotlight matching the front-most cone */}
+      <div
+        className="pointer-events-none absolute left-1/2 top-1/2 h-[680px] w-[680px] -translate-x-1/2 -translate-y-1/2 rounded-full blur-[130px] transition-colors duration-700"
+        style={{ backgroundColor: `${front.scoopHex}38` }}
+        aria-hidden="true"
+      />
+      <div
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-56 bg-gradient-to-t from-[#090811] to-transparent"
+        aria-hidden="true"
+      />
 
-          <div
-            className="flex flex-wrap items-center gap-6"
-            role="tablist"
-            aria-label="Filter forecasts by base"
-          >
-            {FILTERS.map((item) => {
-              const active = filter === item;
-              return (
-                <button
-                  key={item}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() => setFilter(item)}
-                  className={`relative pb-2 font-mono text-xs font-semibold tracking-[0.18em] uppercase transition-colors ${
-                    active ? "text-white" : "text-white/45 hover:text-white/80"
-                  }`}
-                >
-                  {item === "All" ? `All (${forecasts.length})` : item}
-                  {active && (
-                    <span className="absolute inset-x-0 bottom-0 h-[2px] bg-white" />
-                  )}
-                </button>
-              );
-            })}
-          </div>
+      {/* Top Header */}
+      <div className="relative z-20 mx-auto flex w-full max-w-[1440px] flex-col items-start justify-between gap-4 px-5 sm:flex-row sm:items-end sm:px-10">
+        <div>
+          <p className="font-mono text-[11px] font-semibold tracking-[0.26em] text-[#A78BFA] uppercase">
+            INTERACTIVE 3D ARCHIVE · DRAG TO ORBIT
+          </p>
+          <h2 className="font-display mt-2 text-[clamp(44px,5.8vw,84px)] uppercase leading-[0.86] tracking-[-0.02em]">
+            SPIN THE FORECAST
+          </h2>
         </div>
 
-        {/* Sharp architectural 2/3-column lookbook grid */}
-        <div className="mt-10 grid grid-cols-1 border-l border-t border-white/12 sm:grid-cols-2 lg:grid-cols-3">
-          {visible.map((f) => {
-            const origIndex = forecasts.findIndex((item) => item.id === f.id);
-            const isCurrent = f.id === activeId;
+        <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.04] px-4 py-2 font-mono text-[11px] tracking-[0.16em] text-white/75 uppercase">
+          <MoveHorizontal className="h-3.5 w-3.5 text-[#C4B5FD]" />
+          <span>Drag or click arrows</span>
+        </div>
+      </div>
+
+      {/* TRUE 3D CYLINDRICAL ORBITING STAGE */}
+      <div
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={handlePointerUp}
+        onPointerCancel={handlePointerUp}
+        onMouseEnter={() => setHovered(true)}
+        onMouseLeave={() => setHovered(false)}
+        className={`relative z-10 my-6 flex h-[430px] w-full items-center justify-center sm:h-[510px] ${
+          dragging ? "cursor-grabbing" : "cursor-grab"
+        }`}
+        style={{ perspective: "1450px" }}
+      >
+        {/* Floor reflective ellipse */}
+        <div
+          className="pointer-events-none absolute bottom-4 left-1/2 h-24 w-[680px] max-w-[92vw] -translate-x-1/2 rounded-[100%] border border-white/10 bg-white/[0.02] blur-[1px]"
+          style={{ transform: "translateX(-50%) rotateX(74deg)" }}
+          aria-hidden="true"
+        />
+
+        {/* Rotating 3D ring */}
+        <div
+          className="relative h-[320px] w-[260px] sm:h-[390px] sm:w-[300px]"
+          style={{
+            transformStyle: "preserve-3d",
+            transform: `translateZ(-240px) rotateY(${angle}deg)`,
+            transition: dragging ? "none" : "transform 0.65s cubic-bezier(0.22, 1, 0.36, 1)",
+          }}
+        >
+          {forecasts.map((f, idx) => {
+            const itemAngle = idx * stepDeg;
+            const isFront = idx === frontIdx;
             return (
-              <article
+              <div
                 key={f.id}
-                className="group relative flex flex-col justify-between border-b border-r border-white/12 bg-[#0D0B18] transition-colors duration-300 hover:bg-[#131024]"
+                onClick={() => {
+                  if (!isFront) {
+                    snapTo(idx);
+                  } else {
+                    onPreview(idx);
+                  }
+                }}
+                className="absolute inset-0 flex flex-col items-center justify-center"
+                style={{
+                  transform: `rotateY(${itemAngle}deg) translateZ(360px) scale(${isFront ? 1.1 : 0.84})`,
+                  opacity: isFront ? 1 : 0.42,
+                  transition: dragging
+                    ? "opacity 0.25s ease"
+                    : "transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease",
+                  backfaceVisibility: "visible",
+                }}
               >
-                {/* Top metadata bar */}
-                <div className="flex items-center justify-between border-b border-white/10 px-6 py-4 font-mono text-[10px] font-semibold tracking-[0.18em] uppercase">
-                  <span className={isCurrent ? "text-[#C4B5FD]" : "text-white/55"}>
-                    {f.indexLabel} · {f.base}
-                  </span>
-                  <span className="text-white/80">{f.tempValue}</span>
-                </div>
-
-                {/* Color-blocked cone poster stage */}
-                <button
-                  type="button"
-                  onClick={() => onPreview(origIndex)}
-                  aria-label={`Jump to ${f.name} on the hero stage`}
-                  className="relative flex h-72 w-full items-center justify-center overflow-hidden p-6 transition-transform duration-500 focus:outline-none"
-                  style={{ background: f.bgGradient }}
+                <img
+                  src={f.image}
+                  alt={`${f.name} 3D orbiting cone`}
+                  draggable={false}
+                  className="pointer-events-none max-h-[92%] max-w-[92%] select-none object-contain drop-shadow-[0_32px_40px_rgba(0,0,0,0.65)]"
+                />
+                <span
+                  className={`mt-2 font-mono text-[10px] font-bold tracking-[0.22em] uppercase transition-opacity ${
+                    isFront ? "text-white opacity-100" : "text-white/50 opacity-60"
+                  }`}
                 >
-                  <span
-                    className="font-display pointer-events-none absolute inset-x-0 text-center uppercase leading-none opacity-25 select-none"
-                    style={{
-                      fontSize: "88px",
-                      color: f.ink,
-                    }}
-                    aria-hidden="true"
-                  >
-                    {f.wordTop}
-                  </span>
-                  <img
-                    src={f.image}
-                    alt={`${f.name} artisanal ice cream cone`}
-                    className="relative z-10 max-h-full max-w-full object-contain drop-shadow-[0_24px_30px_rgba(0,0,0,0.34)] transition-transform duration-500 group-hover:scale-105 group-hover:-rotate-2"
-                    loading="lazy"
-                  />
-                </button>
-
-                {/* Crisp product spec footer */}
-                <div className="flex flex-1 flex-col justify-between p-6">
-                  <div>
-                    <h3 className="font-display text-3xl uppercase tracking-tight text-white">
-                      {f.name}
-                    </h3>
-                    <p className="mt-1.5 text-xs leading-relaxed text-white/65">
-                      <strong className="font-semibold text-white/90">
-                        {f.lead}
-                      </strong>{" "}
-                      {f.description}
-                    </p>
-                    <div className="mt-4 flex flex-wrap gap-1.5 font-mono text-[10px] text-white/55 uppercase">
-                      {f.notes.map((n, i) => (
-                        <span key={n}>
-                          {n}
-                          {i < f.notes.length - 1 ? " ·" : ""}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div className="mt-6 flex items-center justify-between border-t border-white/10 pt-4">
-                    <span className="font-display text-2xl tabular-nums text-white">
-                      ${f.price.toFixed(2)}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => onBuild(f)}
-                      className="inline-flex items-center gap-1.5 border border-white/25 bg-transparent px-4 py-2 font-mono text-[11px] font-semibold tracking-[0.14em] text-white uppercase transition-colors hover:border-white hover:bg-white hover:text-[#090811]"
-                    >
-                      Add to Bench
-                      <ArrowUpRight className="h-3.5 w-3.5" />
-                    </button>
-                  </div>
-                </div>
-              </article>
+                  {f.indexLabel} · {f.name}
+                </span>
+              </div>
             );
           })}
+        </div>
+      </div>
+
+      {/* Bottom Active Forecast Info & 3D Controls */}
+      <div className="relative z-20 mx-auto flex w-full max-w-[1440px] flex-col items-start justify-between gap-6 border-t border-white/12 px-5 pt-7 sm:flex-row sm:items-center sm:px-10">
+        <div>
+          <p className="font-mono text-[11px] font-semibold tracking-[0.22em] text-[#C4B5FD] uppercase">
+            {front.indexLabel} / 0{count} · {front.base} · {front.tempValue}
+          </p>
+          <h3 className="font-display mt-1 text-4xl uppercase tracking-tight text-white sm:text-5xl">
+            {front.name}
+          </h3>
+          <p className="mt-1 max-w-md text-xs text-white/65 sm:text-sm">
+            <strong className="text-white/90">{front.lead}</strong>{" "}
+            {front.description}
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-3">
+          <span className="font-display mr-2 text-3xl tabular-nums text-white">
+            ${front.price.toFixed(2)}
+          </span>
+          <button
+            type="button"
+            onClick={() => onBuild(front)}
+            className="inline-flex h-11 items-center gap-2 rounded-full bg-white px-5 text-xs font-bold tracking-[0.14em] text-[#0B0917] uppercase transition-transform hover:scale-105 active:scale-95"
+          >
+            <span>Build This Cone</span>
+            <ArrowUpRight className="h-4 w-4" />
+          </button>
+          <button
+            type="button"
+            onClick={() => snapTo((frontIdx - 1 + count) % count)}
+            aria-label="Orbit previous cone"
+            className="flex h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-white/[0.04] text-white transition-colors hover:border-white hover:bg-white/15"
+          >
+            <ArrowLeft className="h-4 w-4" />
+          </button>
+          <button
+            type="button"
+            onClick={() => snapTo((frontIdx + 1) % count)}
+            aria-label="Orbit next cone"
+            className="flex h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-white/[0.04] text-white transition-colors hover:border-white hover:bg-white/15"
+          >
+            <ArrowRight className="h-4 w-4" />
+          </button>
         </div>
       </div>
     </section>
