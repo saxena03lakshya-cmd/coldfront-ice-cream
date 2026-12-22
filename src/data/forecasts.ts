@@ -24,6 +24,7 @@ export interface Forecast {
   stampLabel: string;
   ctaLabel: string;
   image: string;
+  isCutout: boolean;
   bgBase: string;
   bgGradient: string;
   glowColor: string;
@@ -59,6 +60,7 @@ export const FORECASTS: Forecast[] = [
     stampLabel: "COLD FRONT · WHITEOUT · -16°C · ",
     ctaLabel: "Build a whiteout cone",
     image: "/images/whiteout.png",
+    isCutout: true,
     bgBase: "#DDE3EA",
     bgGradient:
       "radial-gradient(circle at 50% 44%, #EFF3F7 0%, #DDE3EA 52%, #C9D2DC 100%)",
@@ -93,6 +95,7 @@ export const FORECASTS: Forecast[] = [
     stampLabel: "HUMIDITY HIGH · MONSOON · -11°C · ",
     ctaLabel: "Build a monsoon cone",
     image: "/images/monsoon.png",
+    isCutout: true,
     bgBase: "#82B377",
     bgGradient:
       "radial-gradient(circle at 50% 42%, #9CCB91 0%, #82B377 54%, #64925A 100%)",
@@ -126,10 +129,11 @@ export const FORECASTS: Forecast[] = [
     bestFor: "Golden hour walks",
     stampLabel: "LOW SUN · GOLDEN HOUR · -10°C · ",
     ctaLabel: "Build a golden hour cone",
-    image: "/images/golden-hour.png",
-    bgBase: "#C99246",
+    image: "/images/golden-hour.jpg",
+    isCutout: false,
+    bgBase: "#C18C43",
     bgGradient:
-      "radial-gradient(circle at 50% 42%, #E3B56C 0%, #C99246 54%, #9A6321 100%)",
+      "radial-gradient(circle at 50% 42%, #D49E52 0%, #C18C43 54%, #9A6421 100%)",
     glowColor: "rgba(255, 232, 168, 0.45)",
     wordColor: "rgba(255, 245, 220, 0.36)",
     ink: "#231405",
@@ -161,6 +165,7 @@ export const FORECASTS: Forecast[] = [
     stampLabel: "UV RISING · SUNBREAK · -14°C · ",
     ctaLabel: "Build a sunbreak cone",
     image: "/images/sunbreak.png",
+    isCutout: true,
     bgBase: "#D2BA6F",
     bgGradient:
       "radial-gradient(circle at 50% 42%, #E6D58F 0%, #D2BA6F 55%, #B89347 100%)",
@@ -195,6 +200,7 @@ export const FORECASTS: Forecast[] = [
     stampLabel: "STORM CELL · THUNDERSTORM · -12°C · ",
     ctaLabel: "Build a thunderstorm cone",
     image: "/images/thunderstorm.png",
+    isCutout: true,
     bgBase: "#1F1775",
     bgGradient:
       "radial-gradient(circle at 52% 40%, #372CB5 0%, #1F1775 55%, #110A42 100%)",
@@ -229,6 +235,7 @@ export const FORECASTS: Forecast[] = [
     stampLabel: "FREEZE WARNING · BLACK ICE · -18°C · ",
     ctaLabel: "Build a black ice cone",
     image: "/images/black-ice.png",
+    isCutout: true,
     bgBase: "#12141A",
     bgGradient:
       "radial-gradient(circle at 50% 42%, #242834 0%, #12141A 56%, #07080B 100%)",
