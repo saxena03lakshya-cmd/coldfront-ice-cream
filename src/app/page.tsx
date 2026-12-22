@@ -2,6 +2,8 @@
 
 import React, { useEffect, useState } from "react";
 import Lenis from "lenis";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { FORECASTS, type Forecast } from "@/data/forecasts";
 import Navbar from "@/components/Navbar";
 import ForecastHero from "@/components/ForecastHero";
@@ -13,11 +15,12 @@ import CollectionSection from "@/components/CollectionSection";
 import BagDrawer from "@/components/BagDrawer";
 import Footer from "@/components/Footer";
 
+gsap.registerPlugin(ScrollTrigger);
+
 export default function HomePage() {
-  // Start on THUNDERSTORM (index 4) — the iconic electric indigo frame
-  const [activeIndex, setActiveIndex] = useState(4);
-  const [scoopOne, setScoopOne] = useState<Forecast>(FORECASTS[4]);
-  const [scoopTwo, setScoopTwo] = useState<Forecast | null>(FORECASTS[0]);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [scoopOne, setScoopOne] = useState<Forecast>(FORECASTS[4]); // Thunderstorm default in builder
+  const [scoopTwo, setScoopTwo] = useState<Forecast | null>(FORECASTS[3]); // Sunbreak
   const [coneId, setConeId] = useState("classic-waffle");
   const [selectedToppings, setSelectedToppings] = useState<string[]>([
     "violet-sugar",
@@ -25,21 +28,24 @@ export default function HomePage() {
   const [bagItems, setBagItems] = useState<BuiltConeItem[]>([]);
   const [bagOpen, setBagOpen] = useState(false);
 
-  // Smooth scrolling via Lenis (disabled under reduced motion)
+  // Sync Lenis smooth scrolling cleanly with GSAP ScrollTrigger!
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const lenis = new Lenis({
-      duration: 1.05,
+      duration: 1.1,
       smoothWheel: true,
     });
-    let rafId = 0;
-    const raf = (time: number) => {
-      lenis.raf(time);
-      rafId = requestAnimationFrame(raf);
+
+    lenis.on("scroll", ScrollTrigger.update);
+
+    const tickerCb = (time: number) => {
+      lenis.raf(time * 1000);
     };
-    rafId = requestAnimationFrame(raf);
+    gsap.ticker.add(tickerCb);
+    gsap.ticker.lagSmoothing(0);
+
     return () => {
-      cancelAnimationFrame(rafId);
+      gsap.ticker.remove(tickerCb);
       lenis.destroy();
     };
   }, []);
@@ -54,8 +60,12 @@ export default function HomePage() {
   };
 
   const handlePreviewFromCollection = (index: number) => {
-    setActiveIndex(index);
-    document.getElementById("forecasts")?.scrollIntoView({ behavior: "smooth" });
+    const heroEl = document.getElementById("forecasts");
+    if (!heroEl) return;
+    const totalScrollable = heroEl.offsetHeight - window.innerHeight;
+    const targetY =
+      heroEl.offsetTop + (index / (FORECASTS.length - 1)) * totalScrollable;
+    window.scrollTo({ top: targetY, behavior: "smooth" });
   };
 
   const handleToggleTopping = (id: string) => {
@@ -92,7 +102,7 @@ export default function HomePage() {
       <ForecastHero
         forecasts={FORECASTS}
         activeIndex={activeIndex}
-        onSelectIndex={setActiveIndex}
+        onActiveChange={setActiveIndex}
         onBuildForecast={handleBuildForecast}
       />
 

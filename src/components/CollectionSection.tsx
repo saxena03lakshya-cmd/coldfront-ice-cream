@@ -3,7 +3,6 @@
 import React from "react";
 import { ArrowUpRight } from "lucide-react";
 import type { Forecast } from "@/data/forecasts";
-import ForecastConeArt from "./ForecastConeArt";
 
 interface CollectionSectionProps {
   forecasts: Forecast[];
@@ -34,7 +33,7 @@ export default function CollectionSection({
             </h2>
           </div>
           <p className="max-w-[380px] text-sm text-white/65">
-            Tap any forecast card to pull it onto the full-screen stage above, or
+            Tap any forecast card to scroll right to it on the stage above, or
             jump straight into the cone builder with it selected.
           </p>
         </div>
@@ -64,23 +63,36 @@ export default function CollectionSection({
                   <span className="font-display text-2xl opacity-85">{f.temp}</span>
                 </div>
 
-                {/* Mini cone art */}
+                {/* Photorealistic cone render */}
                 <button
                   type="button"
                   onClick={() => onPreview(idx)}
                   aria-label={`Preview ${f.name} on hero stage`}
-                  className="mx-auto my-2 flex aspect-square w-52 items-center justify-center transition-transform duration-500 group-hover:scale-105 focus:outline-none"
+                  className="mx-auto my-3 flex h-64 w-full items-center justify-center transition-transform duration-500 group-hover:scale-105 group-hover:-rotate-2 focus:outline-none"
                 >
-                  <ForecastConeArt id={f.id} className="h-full w-full" />
+                  <img
+                    src={f.image}
+                    alt={`${f.name} artisanal ice cream cone`}
+                    className={`max-h-full max-w-[90%] object-contain ${
+                      f.isCutout
+                        ? "drop-shadow-[0_22px_32px_rgba(0,0,0,0.34)]"
+                        : "cone-stage-mask rounded-2xl"
+                    }`}
+                  />
                 </button>
 
                 <div className="space-y-4">
-                  <p className="text-xs leading-relaxed opacity-80">
+                  <p className="text-xs leading-relaxed opacity-85">
                     <strong className="font-semibold">{f.lead}</strong>{" "}
                     {f.description}
                   </p>
-                  <div className="flex items-center justify-between gap-2 border-t pt-3.5" style={{ borderColor: f.pillBorder }}>
-                    <span className="font-display text-xl">${f.price.toFixed(2)}</span>
+                  <div
+                    className="flex items-center justify-between gap-2 border-t pt-3.5"
+                    style={{ borderColor: f.pillBorder }}
+                  >
+                    <span className="font-display text-xl">
+                      ${f.price.toFixed(2)}
+                    </span>
                     <button
                       type="button"
                       onClick={() => onBuild(f)}

@@ -103,85 +103,52 @@ export default function ConeBuilderSection({
               <span>{scoopTwo ? "DOUBLE SCOOP" : "SINGLE SCOOP"}</span>
             </div>
 
-            {/* Layered visual stack SVG */}
-            <div className="relative my-8 flex w-full max-w-[290px] items-center justify-center">
+            {/* Photorealistic live preview */}
+            <div className="relative my-6 flex h-[320px] w-full max-w-[320px] items-center justify-center">
               <div
-                className="pointer-events-none absolute h-64 w-64 rounded-full blur-[70px] transition-colors duration-500"
-                style={{ backgroundColor: `${scoopOne.scoopHex}55` }}
+                className="pointer-events-none absolute h-64 w-64 rounded-full blur-[80px] transition-colors duration-500"
+                style={{ backgroundColor: `${scoopOne.scoopHex}70` }}
               />
-              <svg
-                viewBox="0 0 280 380"
-                className="relative z-10 h-auto w-full drop-shadow-[0_24px_38px_rgba(0,0,0,0.45)]"
-                aria-label="Custom cone preview"
-              >
-                {/* Cone or cup */}
-                {cone.id === "insulated-cup" ? (
-                  <g>
-                    <path
-                      d="M72,210 L208,210 L188,336 C186,348 176,356 164,356 L116,356 C104,356 94,348 92,336 Z"
-                      fill={cone.swatch}
-                    />
-                    <rect x="66" y="198" width="148" height="18" rx="9" fill="#FFFFFF" opacity="0.92" />
-                    <text
-                      x="140"
-                      y="290"
-                      textAnchor="middle"
-                      fontSize="14"
-                      fontWeight="700"
-                      fill="#1E293B"
-                      letterSpacing="2"
-                    >
-                      COLDFRONT
-                    </text>
-                  </g>
-                ) : (
-                  <g>
-                    <path
-                      d="M84,205 L196,205 L145,358 C143,364 137,364 135,358 Z"
-                      fill={cone.swatch}
-                    />
-                    <path
-                      d="M92,205 L188,205 L145,358 C143,364 137,364 135,358 Z"
-                      fill="rgba(0,0,0,0.14)"
-                    />
-                    <ellipse cx="140" cy="205" rx="58" ry="10" fill={cone.swatch} />
-                  </g>
-                )}
-
-                {/* Bottom scoop (scoopOne) */}
-                <g className="transition-all duration-300">
-                  <path
-                    d="M74,174 C70,132 98,104 140,104 C182,104 210,132 206,174 C214,188 202,212 186,214 C174,215 168,206 156,212 C144,218 128,218 116,212 C104,206 94,216 84,210 C72,204 68,188 74,174 Z"
-                    fill={scoopOne.scoopHex}
+              <img
+                key={scoopOne.id}
+                src={scoopOne.image}
+                alt={`${scoopOne.name} preview cone`}
+                className={`relative z-10 max-h-full max-w-full object-contain transition-transform duration-500 hover:scale-105 hover:rotate-1 ${
+                  scoopOne.isCutout
+                    ? "drop-shadow-[0_26px_42px_rgba(0,0,0,0.55)]"
+                    : "cone-stage-mask rounded-2xl"
+                }`}
+              />
+              {scoopTwo && (
+                <div className="absolute right-0 top-3 z-20 flex items-center gap-2 rounded-full border border-white/20 bg-black/55 px-3 py-1.5 backdrop-blur-md">
+                  <span
+                    className="h-3.5 w-3.5 rounded-full border border-white/40"
+                    style={{ backgroundColor: scoopTwo.scoopHex }}
                   />
-                  <ellipse cx="116" cy="140" rx="26" ry="13" fill="rgba(255,255,255,0.22)" transform="rotate(-16 116 140)" />
-                </g>
-
-                {/* Top scoop (optional scoopTwo) */}
-                {scoopTwo && (
-                  <g className="transition-all duration-300">
-                    <path
-                      d="M78,102 C74,60 100,32 140,32 C180,32 206,60 202,102 C210,116 198,136 182,138 C170,140 162,130 150,136 C138,142 124,142 112,136 C100,130 92,140 82,134 C72,128 70,114 78,102 Z"
-                      fill={scoopTwo.scoopHex}
-                    />
-                    <ellipse cx="118" cy="68" rx="24" ry="12" fill="rgba(255,255,255,0.26)" transform="rotate(-16 118 68)" />
-                  </g>
-                )}
-
-                {/* Topping speckles */}
-                {selectedToppings.map((tid, idx) => {
-                  const t = TOPPING_OPTIONS.find((o) => o.id === tid);
-                  if (!t) return null;
-                  const topY = scoopTwo ? 66 : 138;
-                  return (
-                    <g key={tid}>
-                      <circle cx={108 + idx * 14} cy={topY + (idx % 2) * 12} r="4.5" fill={t.color} />
-                      <circle cx={162 - idx * 12} cy={topY + 18 - (idx % 2) * 10} r="3.8" fill={t.color} />
-                      <circle cx={136 + (idx - 1) * 18} cy={topY - 12} r="3.5" fill={t.color} />
-                    </g>
-                  );
-                })}
-              </svg>
+                  <span className="text-[11px] font-semibold text-white">
+                    + {scoopTwo.name}
+                  </span>
+                </div>
+              )}
+              {selectedToppings.length > 0 && (
+                <div className="absolute bottom-2 left-1/2 z-20 flex -translate-x-1/2 items-center gap-1.5 rounded-full border border-white/15 bg-black/55 px-3 py-1 backdrop-blur-md">
+                  {selectedToppings.map((tid) => {
+                    const t = TOPPING_OPTIONS.find((o) => o.id === tid);
+                    if (!t) return null;
+                    return (
+                      <span
+                        key={tid}
+                        title={t.name}
+                        className="h-2.5 w-2.5 rounded-full"
+                        style={{ backgroundColor: t.color }}
+                      />
+                    );
+                  })}
+                  <span className="ml-1 text-[10px] font-medium text-white/80">
+                    {cone.name}
+                  </span>
+                </div>
+              )}
             </div>
 
             {/* Summary & Add button */}
