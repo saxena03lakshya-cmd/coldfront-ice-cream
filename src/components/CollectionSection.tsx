@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import { ArrowUpRight } from "lucide-react";
 import type { Forecast } from "@/data/forecasts";
 
@@ -11,99 +11,143 @@ interface CollectionSectionProps {
   onBuild: (forecast: Forecast) => void;
 }
 
+const FILTERS = ["All", "Dairy", "Sorbet", "Plant"] as const;
+type FilterType = (typeof FILTERS)[number];
+
 export default function CollectionSection({
   forecasts,
   activeId,
   onPreview,
   onBuild,
 }: CollectionSectionProps) {
+  const [filter, setFilter] = useState<FilterType>("All");
+
+  const visible =
+    filter === "All"
+      ? forecasts
+      : forecasts.filter((f) => f.base === filter);
+
   return (
     <section
       id="collection"
-      className="relative bg-[#0B0917] py-24 text-[#F5F3FF] sm:py-32"
+      className="relative w-full bg-[#090811] py-20 text-[#F5F3FF] sm:py-28"
     >
       <div className="mx-auto max-w-[1440px] px-5 sm:px-10">
-        <div className="flex flex-col justify-between gap-4 border-b border-white/10 pb-10 sm:flex-row sm:items-end">
+        {/* Clean editorial store header + underline filter tabs */}
+        <div className="flex flex-col justify-between gap-6 border-b border-white/15 pb-8 lg:flex-row lg:items-end">
           <div>
-            <p className="text-[11px] font-semibold tracking-[0.24em] text-[#A78BFA] uppercase">
-              FULL ARCHIVE
+            <p className="font-mono text-[11px] font-semibold tracking-[0.24em] text-[#A78BFA] uppercase">
+              FLAGSHIP COUNTER · 12L DAILY RUNS
             </p>
-            <h2 className="font-display mt-2.5 text-[clamp(38px,5vw,68px)] uppercase leading-[0.9] tracking-[-0.02em]">
+            <h2 className="font-display mt-2 text-[clamp(44px,5.8vw,84px)] uppercase leading-[0.86] tracking-[-0.02em]">
               THE 06 FORECASTS
             </h2>
           </div>
-          <p className="max-w-[380px] text-sm text-white/65">
-            Tap any forecast card to scroll right to it on the stage above, or
-            jump straight into the cone builder with it selected.
-          </p>
+
+          <div
+            className="flex flex-wrap items-center gap-6"
+            role="tablist"
+            aria-label="Filter forecasts by base"
+          >
+            {FILTERS.map((item) => {
+              const active = filter === item;
+              return (
+                <button
+                  key={item}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setFilter(item)}
+                  className={`relative pb-2 font-mono text-xs font-semibold tracking-[0.18em] uppercase transition-colors ${
+                    active ? "text-white" : "text-white/45 hover:text-white/80"
+                  }`}
+                >
+                  {item === "All" ? `All (${forecasts.length})` : item}
+                  {active && (
+                    <span className="absolute inset-x-0 bottom-0 h-[2px] bg-white" />
+                  )}
+                </button>
+              );
+            })}
+          </div>
         </div>
 
-        <div className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {forecasts.map((f, idx) => {
+        {/* Sharp architectural 2/3-column lookbook grid */}
+        <div className="mt-10 grid grid-cols-1 border-l border-t border-white/12 sm:grid-cols-2 lg:grid-cols-3">
+          {visible.map((f) => {
+            const origIndex = forecasts.findIndex((item) => item.id === f.id);
             const isCurrent = f.id === activeId;
             return (
               <article
                 key={f.id}
-                className="group relative flex flex-col justify-between overflow-hidden rounded-3xl p-6 transition-transform duration-300 hover:-translate-y-1.5"
-                style={{
-                  background: f.bgGradient,
-                  color: f.ink,
-                  boxShadow: isCurrent ? `0 0 0 2px #FFFFFF` : undefined,
-                }}
+                className="group relative flex flex-col justify-between border-b border-r border-white/12 bg-[#0D0B18] transition-colors duration-300 hover:bg-[#131024]"
               >
-                <div className="flex items-start justify-between">
-                  <div>
-                    <span className="text-[11px] font-semibold tracking-[0.2em] uppercase opacity-70">
-                      {f.indexLabel} · {f.base}
-                    </span>
-                    <h3 className="font-display mt-1 text-3xl uppercase tracking-tight">
-                      {f.name}
-                    </h3>
-                  </div>
-                  <span className="font-display text-2xl opacity-85">{f.temp}</span>
+                {/* Top metadata bar */}
+                <div className="flex items-center justify-between border-b border-white/10 px-6 py-4 font-mono text-[10px] font-semibold tracking-[0.18em] uppercase">
+                  <span className={isCurrent ? "text-[#C4B5FD]" : "text-white/55"}>
+                    {f.indexLabel} · {f.base}
+                  </span>
+                  <span className="text-white/80">{f.tempValue}</span>
                 </div>
 
-                {/* Photorealistic cone render */}
+                {/* Color-blocked cone poster stage */}
                 <button
                   type="button"
-                  onClick={() => onPreview(idx)}
-                  aria-label={`Preview ${f.name} on hero stage`}
-                  className="mx-auto my-3 flex h-64 w-full items-center justify-center transition-transform duration-500 group-hover:scale-105 group-hover:-rotate-2 focus:outline-none"
+                  onClick={() => onPreview(origIndex)}
+                  aria-label={`Jump to ${f.name} on the hero stage`}
+                  className="relative flex h-72 w-full items-center justify-center overflow-hidden p-6 transition-transform duration-500 focus:outline-none"
+                  style={{ background: f.bgGradient }}
                 >
+                  <span
+                    className="font-display pointer-events-none absolute inset-x-0 text-center uppercase leading-none opacity-25 select-none"
+                    style={{
+                      fontSize: "88px",
+                      color: f.ink,
+                    }}
+                    aria-hidden="true"
+                  >
+                    {f.wordTop}
+                  </span>
                   <img
                     src={f.image}
                     alt={`${f.name} artisanal ice cream cone`}
-                    className={`max-h-full max-w-[90%] object-contain ${
-                      f.isCutout
-                        ? "drop-shadow-[0_22px_32px_rgba(0,0,0,0.34)]"
-                        : "cone-stage-mask rounded-2xl"
-                    }`}
+                    className="relative z-10 max-h-full max-w-full object-contain drop-shadow-[0_24px_30px_rgba(0,0,0,0.34)] transition-transform duration-500 group-hover:scale-105 group-hover:-rotate-2"
+                    loading="lazy"
                   />
                 </button>
 
-                <div className="space-y-4">
-                  <p className="text-xs leading-relaxed opacity-85">
-                    <strong className="font-semibold">{f.lead}</strong>{" "}
-                    {f.description}
-                  </p>
-                  <div
-                    className="flex items-center justify-between gap-2 border-t pt-3.5"
-                    style={{ borderColor: f.pillBorder }}
-                  >
-                    <span className="font-display text-xl">
+                {/* Crisp product spec footer */}
+                <div className="flex flex-1 flex-col justify-between p-6">
+                  <div>
+                    <h3 className="font-display text-3xl uppercase tracking-tight text-white">
+                      {f.name}
+                    </h3>
+                    <p className="mt-1.5 text-xs leading-relaxed text-white/65">
+                      <strong className="font-semibold text-white/90">
+                        {f.lead}
+                      </strong>{" "}
+                      {f.description}
+                    </p>
+                    <div className="mt-4 flex flex-wrap gap-1.5 font-mono text-[10px] text-white/55 uppercase">
+                      {f.notes.map((n, i) => (
+                        <span key={n}>
+                          {n}
+                          {i < f.notes.length - 1 ? " ·" : ""}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="mt-6 flex items-center justify-between border-t border-white/10 pt-4">
+                    <span className="font-display text-2xl tabular-nums text-white">
                       ${f.price.toFixed(2)}
                     </span>
                     <button
                       type="button"
                       onClick={() => onBuild(f)}
-                      className="inline-flex items-center gap-1.5 rounded-full border px-4 py-1.5 text-xs font-semibold transition-transform duration-200 hover:scale-[1.03]"
-                      style={{
-                        borderColor: f.pillBorder,
-                        backgroundColor: f.pillBg,
-                        color: f.ink,
-                      }}
+                      className="inline-flex items-center gap-1.5 border border-white/25 bg-transparent px-4 py-2 font-mono text-[11px] font-semibold tracking-[0.14em] text-white uppercase transition-colors hover:border-white hover:bg-white hover:text-[#090811]"
                     >
-                      Build
+                      Add to Bench
                       <ArrowUpRight className="h-3.5 w-3.5" />
                     </button>
                   </div>

@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useMemo } from "react";
-import { Check, Plus, RotateCcw, ShoppingBag } from "lucide-react";
+import { ArrowRight, Check, Plus, RotateCcw } from "lucide-react";
 import {
   CONE_OPTIONS,
   TOPPING_OPTIONS,
@@ -56,6 +56,9 @@ export default function ConeBuilderSection({
     return basePrice + secondScoopPrice + cone.priceAdd + toppingsPrice;
   }, [scoopOne, scoopTwo, cone, selectedToppings]);
 
+  const numericTemp = parseInt(scoopOne.temp, 10) || -12;
+  const meltPercent = Math.max(18, Math.min(95, (numericTemp + 22) * 8));
+
   const handleAdd = () => {
     onAddToBag({
       id: `${Date.now()}`,
@@ -72,124 +75,114 @@ export default function ConeBuilderSection({
   return (
     <section
       id="build"
-      className="relative overflow-hidden bg-[#141026] py-24 text-[#F5F3FF] sm:py-32"
+      className="relative w-full overflow-hidden border-y border-slate-300 bg-gradient-to-b from-[#F1F5F9] via-[#EBF0F5] to-[#E2E8F0] py-20 text-[#0F172A] sm:py-28"
     >
-      <div className="mx-auto max-w-[1440px] px-5 sm:px-10">
-        {/* Heading */}
-        <div className="flex flex-col justify-between gap-4 border-b border-white/10 pb-10 sm:flex-row sm:items-end">
+      {/* Subtle architectural hairline grid background */}
+      <div
+        className="pointer-events-none absolute inset-0 opacity-[0.42]"
+        style={{
+          backgroundImage:
+            "linear-gradient(to right, rgba(15,23,42,0.05) 1px, transparent 1px), linear-gradient(to bottom, rgba(15,23,42,0.05) 1px, transparent 1px)",
+          backgroundSize: "64px 64px",
+        }}
+        aria-hidden="true"
+      />
+
+      <div className="relative z-10 mx-auto max-w-[1440px] px-5 sm:px-10">
+        {/* Stark editorial section header */}
+        <div className="flex flex-col justify-between gap-6 border-b border-slate-900/15 pb-8 sm:flex-row sm:items-end">
           <div>
-            <p className="text-[11px] font-semibold tracking-[0.24em] text-[#A78BFA] uppercase">
-              INTERACTIVE CONFIGURATOR
+            <p className="font-mono text-[11px] font-semibold tracking-[0.22em] text-slate-500 uppercase">
+              LAB BENCH 01 · CUSTOM DISPATCH
             </p>
-            <h2 className="font-display mt-2.5 text-[clamp(38px,5vw,68px)] uppercase leading-[0.9] tracking-[-0.02em]">
-              BUILD A CONE
+            <h2 className="font-display mt-2 text-[clamp(44px,5.8vw,84px)] uppercase leading-[0.86] tracking-[-0.02em] text-[#0F172A]">
+              BUILD YOUR CONE
             </h2>
           </div>
-          <button
-            type="button"
-            onClick={onReset}
-            className="inline-flex w-fit items-center gap-2 rounded-full border border-white/15 px-4 py-2 text-xs font-medium text-white/75 transition-colors hover:border-white/40 hover:text-white"
-          >
-            <RotateCcw className="h-3.5 w-3.5" />
-            Reset stack
-          </button>
+          <div className="flex items-center gap-4">
+            <span className="hidden font-mono text-[11px] tracking-[0.14em] text-slate-500 uppercase md:inline">
+              SERVED AT {scoopOne.tempValue}
+            </span>
+            <button
+              type="button"
+              onClick={onReset}
+              className="inline-flex items-center gap-2 border border-slate-900/20 bg-white/70 px-4 py-2 text-xs font-semibold tracking-wide text-slate-800 uppercase transition-colors hover:border-slate-900 hover:bg-slate-900 hover:text-white"
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+              Reset Bench
+            </button>
+          </div>
         </div>
 
-        <div className="mt-12 grid grid-cols-1 gap-12 lg:grid-cols-12">
-          {/* LEFT: Live Interactive Visual Preview */}
-          <div className="flex flex-col items-center justify-between rounded-3xl border border-white/10 bg-white/[0.03] p-8 lg:col-span-5 lg:p-10">
-            <div className="flex w-full items-center justify-between text-xs uppercase tracking-[0.18em] text-white/55">
-              <span>LIVE STACK</span>
-              <span>{scoopTwo ? "DOUBLE SCOOP" : "SINGLE SCOOP"}</span>
+        {/* 3-Column Architectural Lab Grid */}
+        <div className="mt-10 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-10">
+          {/* LEFT: Stainless Plinth & Live Climate Readout */}
+          <div className="relative flex flex-col justify-between border border-slate-900/15 bg-white/60 p-6 backdrop-blur-sm lg:col-span-4 lg:p-7">
+            <div className="flex items-center justify-between font-mono text-[10px] font-semibold tracking-[0.18em] text-slate-500 uppercase">
+              <span>SPECIMEN · {scoopOne.indexLabel}</span>
+              <span>{scoopTwo ? "DOUBLE" : "SINGLE"}</span>
             </div>
 
-            {/* Photorealistic live preview */}
-            <div className="relative my-6 flex h-[320px] w-full max-w-[320px] items-center justify-center">
+            {/* Cone resting above brushed plinth */}
+            <div className="relative my-6 flex h-[320px] items-center justify-center sm:h-[360px]">
               <div
-                className="pointer-events-none absolute h-64 w-64 rounded-full blur-[80px] transition-colors duration-500"
-                style={{ backgroundColor: `${scoopOne.scoopHex}70` }}
+                className="pointer-events-none absolute h-52 w-52 rounded-full blur-[64px] transition-colors duration-500"
+                style={{ backgroundColor: `${scoopOne.scoopHex}55` }}
               />
               <img
                 key={scoopOne.id}
                 src={scoopOne.image}
-                alt={`${scoopOne.name} preview cone`}
-                className={`relative z-10 max-h-full max-w-full object-contain transition-transform duration-500 hover:scale-105 hover:rotate-1 ${
-                  scoopOne.isCutout
-                    ? "drop-shadow-[0_26px_42px_rgba(0,0,0,0.55)]"
-                    : "cone-stage-mask rounded-2xl"
-                }`}
+                alt={`${scoopOne.name} custom cone preview`}
+                className="relative z-10 max-h-[92%] max-w-[92%] select-none object-contain drop-shadow-[0_26px_30px_rgba(15,23,42,0.22)] transition-transform duration-500 hover:scale-105"
+                draggable={false}
               />
-              {scoopTwo && (
-                <div className="absolute right-0 top-3 z-20 flex items-center gap-2 rounded-full border border-white/20 bg-black/55 px-3 py-1.5 backdrop-blur-md">
-                  <span
-                    className="h-3.5 w-3.5 rounded-full border border-white/40"
-                    style={{ backgroundColor: scoopTwo.scoopHex }}
-                  />
-                  <span className="text-[11px] font-semibold text-white">
-                    + {scoopTwo.name}
-                  </span>
-                </div>
-              )}
-              {selectedToppings.length > 0 && (
-                <div className="absolute bottom-2 left-1/2 z-20 flex -translate-x-1/2 items-center gap-1.5 rounded-full border border-white/15 bg-black/55 px-3 py-1 backdrop-blur-md">
-                  {selectedToppings.map((tid) => {
-                    const t = TOPPING_OPTIONS.find((o) => o.id === tid);
-                    if (!t) return null;
-                    return (
-                      <span
-                        key={tid}
-                        title={t.name}
-                        className="h-2.5 w-2.5 rounded-full"
-                        style={{ backgroundColor: t.color }}
-                      />
-                    );
-                  })}
-                  <span className="ml-1 text-[10px] font-medium text-white/80">
-                    {cone.name}
-                  </span>
-                </div>
-              )}
+              {/* Steel plinth shadow ellipse */}
+              <div
+                className="pointer-events-none absolute bottom-3 left-1/2 h-4 w-44 -translate-x-1/2 rounded-full bg-slate-900/15 blur-md"
+                aria-hidden="true"
+              />
             </div>
 
-            {/* Summary & Add button */}
-            <div className="w-full space-y-4 border-t border-white/10 pt-5">
-              <div className="flex items-start justify-between gap-4">
-                <div>
-                  <p className="font-semibold text-white">
-                    {scoopOne.name}
-                    {scoopTwo ? ` + ${scoopTwo.name}` : ""}
-                  </p>
-                  <p className="mt-0.5 text-xs text-white/60">
-                    {cone.name}
-                    {selectedToppings.length > 0
-                      ? ` · ${selectedToppings.length} topping${selectedToppings.length > 1 ? "s" : ""}`
-                      : " · No toppings"}
-                  </p>
-                </div>
-                <span className="font-display text-3xl text-white">
-                  ${total.toFixed(2)}
+            {/* Live Climate & Melt Meters */}
+            <div className="space-y-3 border-t border-slate-900/12 pt-4 font-mono text-[11px]">
+              <div className="flex items-center justify-between">
+                <span className="tracking-[0.14em] text-slate-500 uppercase">
+                  Serving Temp
+                </span>
+                <span className="font-bold text-slate-900">
+                  {scoopOne.tempValue}
                 </span>
               </div>
-
-              <button
-                type="button"
-                onClick={handleAdd}
-                className="flex w-full items-center justify-center gap-2 rounded-full bg-[#F5F3FF] px-6 py-3.5 text-sm font-semibold text-[#110A42] transition-all duration-200 hover:bg-white hover:scale-[1.01] active:scale-[0.98]"
-              >
-                <ShoppingBag className="h-4 w-4" />
-                Add cone to bag · ${total.toFixed(2)}
-              </button>
+              <div className="flex items-center justify-between">
+                <span className="tracking-[0.14em] text-slate-500 uppercase">
+                  Melt Curve
+                </span>
+                <span className="font-semibold text-slate-800">
+                  {numericTemp <= -15 ? "Slow / Firm" : numericTemp <= -12 ? "Balanced" : "Plush / Quick"}
+                </span>
+              </div>
+              <div className="h-[3px] w-full bg-slate-200">
+                <div
+                  className="h-full bg-slate-900 transition-all duration-500"
+                  style={{ width: `${meltPercent}%` }}
+                />
+              </div>
             </div>
           </div>
 
-          {/* RIGHT: Controls */}
-          <div className="space-y-9 lg:col-span-7">
-            {/* Step 1: Base scoop */}
+          {/* MIDDLE: Crisp Tactile Lab Selectors */}
+          <div className="space-y-8 lg:col-span-5">
+            {/* 01 Base Scoop */}
             <div>
-              <p className="text-xs font-semibold tracking-[0.18em] text-white/55 uppercase">
-                01 · Base Forecast Scoop
-              </p>
-              <div className="mt-3.5 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+              <div className="flex items-baseline justify-between border-b border-slate-900/12 pb-2">
+                <span className="font-mono text-[11px] font-semibold tracking-[0.18em] text-slate-700 uppercase">
+                  01 · Base Forecast
+                </span>
+                <span className="font-mono text-[10px] text-slate-400 uppercase">
+                  Required
+                </span>
+              </div>
+              <div className="mt-3 grid grid-cols-2 gap-2">
                 {forecasts.map((f) => {
                   const active = scoopOne.id === f.id;
                   return (
@@ -197,22 +190,26 @@ export default function ConeBuilderSection({
                       key={f.id}
                       type="button"
                       onClick={() => onSetScoopOne(f)}
-                      className={`flex items-center gap-3 rounded-2xl border p-3.5 text-left transition-all duration-200 ${
+                      className={`group flex items-center gap-3 border p-3 text-left transition-all duration-150 ${
                         active
-                          ? "border-white bg-white/12"
-                          : "border-white/10 bg-white/[0.02] hover:border-white/30"
+                          ? "border-slate-900 bg-slate-900 text-white"
+                          : "border-slate-900/15 bg-white/75 text-slate-900 hover:border-slate-900/60"
                       }`}
                     >
                       <span
-                        className="h-7 w-7 shrink-0 rounded-full border border-white/25"
+                        className="h-6 w-6 shrink-0 border border-black/15"
                         style={{ backgroundColor: f.scoopHex }}
                       />
-                      <span className="min-w-0">
-                        <span className="block truncate text-xs font-semibold text-white">
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-xs font-bold tracking-wide uppercase">
                           {f.name}
                         </span>
-                        <span className="block text-[11px] text-white/55">
-                          ${f.price.toFixed(2)} · {f.temp}
+                        <span
+                          className={`block font-mono text-[10px] ${
+                            active ? "text-white/70" : "text-slate-500"
+                          }`}
+                        >
+                          {f.temp} · ${f.price.toFixed(2)}
                         </span>
                       </span>
                     </button>
@@ -221,23 +218,27 @@ export default function ConeBuilderSection({
               </div>
             </div>
 
-            {/* Step 2: Second scoop */}
+            {/* 02 Second Scoop */}
             <div>
-              <div className="flex items-center justify-between">
-                <p className="text-xs font-semibold tracking-[0.18em] text-white/55 uppercase">
-                  02 · Second Scoop (Optional · +$3.50)
-                </p>
-                {scoopTwo && (
+              <div className="flex items-baseline justify-between border-b border-slate-900/12 pb-2">
+                <span className="font-mono text-[11px] font-semibold tracking-[0.18em] text-slate-700 uppercase">
+                  02 · Second Scoop (+$3.50)
+                </span>
+                {scoopTwo ? (
                   <button
                     type="button"
                     onClick={() => onSetScoopTwo(null)}
-                    className="text-xs text-[#A78BFA] hover:underline"
+                    className="font-mono text-[10px] font-semibold text-slate-600 underline underline-offset-2 hover:text-slate-900"
                   >
-                    Remove
+                    CLEAR
                   </button>
+                ) : (
+                  <span className="font-mono text-[10px] text-slate-400 uppercase">
+                    Optional
+                  </span>
                 )}
               </div>
-              <div className="mt-3.5 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+              <div className="mt-3 grid grid-cols-3 gap-2">
                 {forecasts.map((f) => {
                   const active = scoopTwo?.id === f.id;
                   return (
@@ -245,23 +246,18 @@ export default function ConeBuilderSection({
                       key={f.id}
                       type="button"
                       onClick={() => onSetScoopTwo(active ? null : f)}
-                      className={`flex items-center gap-3 rounded-2xl border p-3.5 text-left transition-all duration-200 ${
+                      className={`flex flex-col items-start gap-1.5 border px-2.5 py-2.5 text-left transition-all duration-150 ${
                         active
-                          ? "border-[#A78BFA] bg-[#A78BFA]/15"
-                          : "border-white/10 bg-white/[0.02] hover:border-white/30"
+                          ? "border-slate-900 bg-slate-900 text-white"
+                          : "border-slate-900/15 bg-white/75 text-slate-900 hover:border-slate-900/60"
                       }`}
                     >
                       <span
-                        className="h-7 w-7 shrink-0 rounded-full border border-white/25"
+                        className="h-2.5 w-full"
                         style={{ backgroundColor: f.scoopHex }}
                       />
-                      <span className="min-w-0">
-                        <span className="block truncate text-xs font-semibold text-white">
-                          {f.name}
-                        </span>
-                        <span className="block text-[11px] text-white/55">
-                          {f.base}
-                        </span>
+                      <span className="w-full truncate text-[10px] font-bold tracking-wide uppercase">
+                        {f.name}
                       </span>
                     </button>
                   );
@@ -269,12 +265,17 @@ export default function ConeBuilderSection({
               </div>
             </div>
 
-            {/* Step 3: Vessel */}
+            {/* 03 Vessel */}
             <div>
-              <p className="text-xs font-semibold tracking-[0.18em] text-white/55 uppercase">
-                03 · Choose Your Vessel
-              </p>
-              <div className="mt-3.5 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+              <div className="flex items-baseline justify-between border-b border-slate-900/12 pb-2">
+                <span className="font-mono text-[11px] font-semibold tracking-[0.18em] text-slate-700 uppercase">
+                  03 · Vessel
+                </span>
+                <span className="font-mono text-[10px] text-slate-400 uppercase">
+                  Choose 1
+                </span>
+              </div>
+              <div className="mt-3 grid grid-cols-2 gap-2">
                 {CONE_OPTIONS.map((c) => {
                   const active = coneId === c.id;
                   return (
@@ -282,19 +283,27 @@ export default function ConeBuilderSection({
                       key={c.id}
                       type="button"
                       onClick={() => onSetConeId(c.id)}
-                      className={`flex flex-col items-start gap-2 rounded-2xl border p-3.5 text-left transition-all duration-200 ${
+                      className={`flex items-center justify-between gap-2 border px-3 py-2.5 text-left transition-all duration-150 ${
                         active
-                          ? "border-white bg-white/12"
-                          : "border-white/10 bg-white/[0.02] hover:border-white/30"
+                          ? "border-slate-900 bg-slate-900 text-white"
+                          : "border-slate-900/15 bg-white/75 text-slate-900 hover:border-slate-900/60"
                       }`}
                     >
+                      <span className="flex items-center gap-2.5">
+                        <span
+                          className="h-4 w-4 border border-black/15"
+                          style={{ backgroundColor: c.swatch }}
+                        />
+                        <span className="text-[11px] font-bold tracking-wide uppercase">
+                          {c.name}
+                        </span>
+                      </span>
                       <span
-                        className="h-4 w-8 rounded-full border border-white/20"
-                        style={{ backgroundColor: c.swatch }}
-                      />
-                      <span className="text-xs font-semibold text-white">{c.name}</span>
-                      <span className="text-[11px] text-white/55">
-                        {c.priceAdd === 0 ? "Included" : `+$${c.priceAdd.toFixed(2)}`}
+                        className={`font-mono text-[10px] ${
+                          active ? "text-white/70" : "text-slate-500"
+                        }`}
+                      >
+                        {c.priceAdd === 0 ? "INCL" : `+$${c.priceAdd.toFixed(0)}`}
                       </span>
                     </button>
                   );
@@ -302,12 +311,17 @@ export default function ConeBuilderSection({
               </div>
             </div>
 
-            {/* Step 4: Toppings */}
+            {/* 04 Garnish */}
             <div>
-              <p className="text-xs font-semibold tracking-[0.18em] text-white/55 uppercase">
-                04 · Weather Garnish (Up to 3)
-              </p>
-              <div className="mt-3.5 flex flex-wrap gap-2.5">
+              <div className="flex items-baseline justify-between border-b border-slate-900/12 pb-2">
+                <span className="font-mono text-[11px] font-semibold tracking-[0.18em] text-slate-700 uppercase">
+                  04 · Garnish
+                </span>
+                <span className="font-mono text-[10px] text-slate-500 uppercase">
+                  {selectedToppings.length} / 3 Selected
+                </span>
+              </div>
+              <div className="mt-3 flex flex-wrap gap-2">
                 {TOPPING_OPTIONS.map((t) => {
                   const active = selectedToppings.includes(t.id);
                   const disabled = !active && selectedToppings.length >= 3;
@@ -317,18 +331,18 @@ export default function ConeBuilderSection({
                       type="button"
                       disabled={disabled}
                       onClick={() => onToggleTopping(t.id)}
-                      className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-medium transition-all duration-200 ${
+                      className={`inline-flex items-center gap-2 border px-3 py-1.5 font-mono text-[11px] transition-all duration-150 ${
                         active
-                          ? "border-white bg-white text-[#110A42]"
+                          ? "border-slate-900 bg-slate-900 text-white"
                           : disabled
-                          ? "cursor-not-allowed border-white/10 text-white/30"
-                          : "border-white/15 bg-white/[0.03] text-white/85 hover:border-white/40"
+                          ? "cursor-not-allowed border-slate-200 bg-slate-100 text-slate-400"
+                          : "border-slate-900/15 bg-white/80 text-slate-800 hover:border-slate-900"
                       }`}
                     >
                       {active ? (
-                        <Check className="h-3.5 w-3.5" />
+                        <Check className="h-3 w-3" />
                       ) : (
-                        <Plus className="h-3.5 w-3.5 opacity-60" />
+                        <Plus className="h-3 w-3 opacity-50" />
                       )}
                       <span>{t.name}</span>
                       <span className="opacity-65">+${t.priceAdd.toFixed(2)}</span>
@@ -336,6 +350,96 @@ export default function ConeBuilderSection({
                   );
                 })}
               </div>
+            </div>
+          </div>
+
+          {/* RIGHT: Live Printed Thermal Receipt Ticket */}
+          <div className="flex flex-col justify-between lg:col-span-3">
+            <div className="relative flex flex-col justify-between border border-slate-900/20 bg-[#FAF9F6] p-6 font-mono text-slate-900 shadow-[0_18px_40px_rgba(15,23,42,0.10)]">
+              <div>
+                {/* Receipt Header */}
+                <div className="border-b border-dashed border-slate-400 pb-4 text-center">
+                  <p className="font-display text-2xl tracking-[0.06em] uppercase">
+                    COLDFRONT
+                  </p>
+                  <p className="mt-0.5 text-[10px] tracking-[0.18em] text-slate-500 uppercase">
+                    CHURNHOUSE DISPATCH TICKET
+                  </p>
+                  <p className="mt-1 text-[10px] text-slate-400">
+                    42 MERCER ALLEY · {scoopOne.tempValue}
+                  </p>
+                </div>
+
+                {/* Live Itemized Rows */}
+                <div className="space-y-3 border-b border-dashed border-slate-400 py-5 text-[11px]">
+                  <div className="flex justify-between gap-2">
+                    <span className="uppercase">
+                      01 {scoopOne.name}
+                    </span>
+                    <span className="tabular-nums">${scoopOne.price.toFixed(2)}</span>
+                  </div>
+
+                  {scoopTwo && (
+                    <div className="flex justify-between gap-2">
+                      <span className="uppercase">02 {scoopTwo.name}</span>
+                      <span className="tabular-nums">$3.50</span>
+                    </div>
+                  )}
+
+                  <div className="flex justify-between gap-2 text-slate-600">
+                    <span className="uppercase">{cone.name}</span>
+                    <span className="tabular-nums">
+                      {cone.priceAdd === 0 ? "$0.00" : `$${cone.priceAdd.toFixed(2)}`}
+                    </span>
+                  </div>
+
+                  {selectedToppings.map((tid) => {
+                    const t = TOPPING_OPTIONS.find((o) => o.id === tid);
+                    if (!t) return null;
+                    return (
+                      <div key={tid} className="flex justify-between gap-2 text-slate-600">
+                        <span className="uppercase">+ {t.name}</span>
+                        <span className="tabular-nums">${t.priceAdd.toFixed(2)}</span>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {/* Total */}
+                <div className="flex items-baseline justify-between py-5">
+                  <span className="text-xs font-bold tracking-[0.18em] uppercase">
+                    TOTAL DUE
+                  </span>
+                  <span className="font-display text-4xl tracking-tight tabular-nums">
+                    ${total.toFixed(2)}
+                  </span>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={handleAdd}
+                className="group flex w-full items-center justify-center gap-2 bg-slate-900 px-5 py-3.5 text-xs font-bold tracking-[0.18em] text-white uppercase transition-colors hover:bg-[#1F1775]"
+              >
+                <span>Stamp Order</span>
+                <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
+              </button>
+
+              <p className="mt-4 text-center text-[9px] tracking-[0.2em] text-slate-400 uppercase">
+                CHURNED DAILY · SMALL 12L RUN
+              </p>
+
+              {/* Serrated thermal receipt bottom edge */}
+              <div
+                className="pointer-events-none absolute -bottom-[7px] inset-x-0 h-[7px]"
+                style={{
+                  backgroundImage:
+                    "linear-gradient(135deg, #FAF9F6 50%, transparent 50%), linear-gradient(225deg, #FAF9F6 50%, transparent 50%)",
+                  backgroundSize: "14px 14px",
+                  backgroundPosition: "0 0",
+                }}
+                aria-hidden="true"
+              />
             </div>
           </div>
         </div>

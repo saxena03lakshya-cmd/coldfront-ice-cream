@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { ArrowRight, Check } from "lucide-react";
+import { ArrowRight, Check, Snowflake } from "lucide-react";
 
 export default function Footer() {
   const [email, setEmail] = useState("");
@@ -15,21 +15,54 @@ export default function Footer() {
   };
 
   return (
-    <footer className="overflow-hidden border-t border-white/10 bg-[#080611] pt-20 pb-8 text-[#F5F3FF]">
-      <div className="mx-auto max-w-[1440px] px-5 sm:px-10">
+    <footer className="relative w-full overflow-hidden bg-gradient-to-b from-[#EDF3F9] via-[#D8E5F1] to-[#B6CCE0] text-[#0B192C]">
+      {/* Organic frosted icicle seam separating dark store from glacial ice footer */}
+      <svg
+        viewBox="0 0 1440 72"
+        preserveAspectRatio="none"
+        className="block h-12 w-full sm:h-16"
+        aria-hidden="true"
+      >
+        <path
+          d="M0,0 L1440,0 L1440,18 C1340,56 1245,10 1140,42 C1020,76 920,16 800,38 C680,60 580,12 460,46 C340,78 240,14 120,40 C60,54 25,28 0,20 Z"
+          fill="#090811"
+        />
+      </svg>
+
+      {/* Subtle crystalline glare overlay */}
+      <div
+        className="pointer-events-none absolute inset-0 opacity-45"
+        style={{
+          background:
+            "radial-gradient(ellipse 65% 50% at 20% 25%, rgba(255,255,255,0.9), transparent 70%), radial-gradient(ellipse 55% 45% at 85% 70%, rgba(255,255,255,0.65), transparent 70%)",
+        }}
+        aria-hidden="true"
+      />
+
+      <div className="relative z-10 mx-auto max-w-[1440px] px-5 pt-14 pb-8 sm:px-10 sm:pt-20">
+        {/* Top grid */}
         <div className="grid grid-cols-1 gap-12 pb-16 md:grid-cols-12">
+          {/* Dispatch signup (underlined minimalist input, no pill bloat) */}
           <div className="md:col-span-5">
-            <p className="text-[11px] font-semibold tracking-[0.22em] text-[#A78BFA] uppercase">
-              WEATHER DISPATCH
-            </p>
-            <h3 className="font-display mt-2 text-3xl uppercase tracking-tight sm:text-4xl">
-              GET THE WEEKLY DROP
+            <div className="inline-flex items-center gap-2 border border-[#0B192C]/15 bg-white/55 px-3 py-1 font-mono text-[10px] font-semibold tracking-[0.2em] text-[#0B192C] uppercase backdrop-blur-sm">
+              <Snowflake className="h-3 w-3 text-[#2563EB]" />
+              <span>-14°C · CHURNHOUSE OPEN</span>
+            </div>
+
+            <h3 className="font-display mt-5 text-[clamp(36px,4vw,54px)] uppercase leading-[0.9] tracking-[-0.02em] text-[#0B192C]">
+              GET THE
+              <br />
+              WEEKLY DROP
             </h3>
-            <p className="mt-3 max-w-sm text-sm text-white/60">
-              One email every Friday morning when a new sub-zero forecast hits
-              the churnhouse counter.
+            <p className="mt-3 max-w-sm text-sm leading-relaxed text-[#0B192C]/70">
+              One Friday morning dispatch when a new sub-zero forecast hits the
+              stainless counter.
             </p>
-            <form onSubmit={handleSubmit} className="mt-5 flex max-w-sm gap-2">
+
+            <form
+              onSubmit={handleSubmit}
+              className="mt-6 flex max-w-sm items-center border-b-2 border-[#0B192C] pb-2"
+            >
               <input
                 type="email"
                 required
@@ -37,41 +70,52 @@ export default function Footer() {
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@example.com"
                 aria-label="Email address for weekly flavor dispatch"
-                className="flex-1 rounded-full border border-white/15 bg-white/[0.04] px-4 py-2.5 text-sm text-white placeholder:text-white/40 focus:border-[#A78BFA] focus:outline-none"
+                className="flex-1 bg-transparent font-mono text-sm text-[#0B192C] placeholder:text-[#0B192C]/45 focus:outline-none"
               />
               <button
                 type="submit"
                 aria-label="Subscribe"
-                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#F5F3FF] text-[#110A42] transition-transform hover:scale-105"
+                className="inline-flex items-center gap-1.5 font-mono text-xs font-bold tracking-[0.16em] text-[#0B192C] uppercase transition-transform hover:translate-x-0.5"
               >
-                {joined ? <Check className="h-4 w-4" /> : <ArrowRight className="h-4 w-4" />}
+                {joined ? (
+                  <>
+                    <Check className="h-4 w-4 text-emerald-700" />
+                    <span>Joined</span>
+                  </>
+                ) : (
+                  <>
+                    <span>Send</span>
+                    <ArrowRight className="h-4 w-4" />
+                  </>
+                )}
               </button>
             </form>
             {joined && (
-              <p className="mt-2 text-xs text-[#86EFAC]">
-                You&apos;re on the forecast list.
+              <p className="mt-2 font-mono text-[11px] font-medium text-emerald-800">
+                You&apos;re locked on the Friday forecast list.
               </p>
             )}
           </div>
 
+          {/* Right clean architectural links */}
           <div className="grid grid-cols-2 gap-8 md:col-span-7 md:grid-cols-3">
             <div>
-              <p className="text-[11px] font-semibold tracking-[0.2em] text-white/45 uppercase">
-                Explore
+              <p className="font-mono text-[10px] font-bold tracking-[0.22em] text-[#0B192C]/50 uppercase">
+                Navigate
               </p>
-              <ul className="mt-4 space-y-2.5 text-sm text-white/75">
-                <li><a href="#forecasts" className="hover:text-white">Forecasts</a></li>
-                <li><a href="#churnhouse" className="hover:text-white">Churnhouse</a></li>
-                <li><a href="#build" className="hover:text-white">Build a Cone</a></li>
-                <li><a href="#collection" className="hover:text-white">Collection</a></li>
+              <ul className="mt-4 space-y-2.5 text-sm font-medium text-[#0B192C]/85">
+                <li><a href="#forecasts" className="hover:text-[#0B192C] hover:underline underline-offset-4">Forecasts</a></li>
+                <li><a href="#churnhouse" className="hover:text-[#0B192C] hover:underline underline-offset-4">Brand Film</a></li>
+                <li><a href="#build" className="hover:text-[#0B192C] hover:underline underline-offset-4">Lab Bench</a></li>
+                <li><a href="#collection" className="hover:text-[#0B192C] hover:underline underline-offset-4">The 06 Store</a></li>
               </ul>
             </div>
 
             <div>
-              <p className="text-[11px] font-semibold tracking-[0.2em] text-white/45 uppercase">
-                Counter
+              <p className="font-mono text-[10px] font-bold tracking-[0.22em] text-[#0B192C]/50 uppercase">
+                Flagship Counter
               </p>
-              <ul className="mt-4 space-y-2.5 text-sm text-white/75">
+              <ul className="mt-4 space-y-2.5 text-sm font-medium text-[#0B192C]/85">
                 <li>42 Mercer Alley</li>
                 <li>Tue–Sun · 12pm – 11pm</li>
                 <li>Mon · Rest &amp; steep</li>
@@ -79,30 +123,34 @@ export default function Footer() {
             </div>
 
             <div>
-              <p className="text-[11px] font-semibold tracking-[0.2em] text-white/45 uppercase">
-                Notes
+              <p className="font-mono text-[10px] font-bold tracking-[0.22em] text-[#0B192C]/50 uppercase">
+                Climate Notes
               </p>
-              <ul className="mt-4 space-y-2.5 text-sm text-white/75">
-                <li>Small-batch daily</li>
-                <li>Dairy &amp; plant sorbets</li>
+              <ul className="mt-4 space-y-2.5 text-sm font-medium text-[#0B192C]/85">
+                <li>12L runs churned daily</li>
+                <li>Dairy, Sorbet &amp; Plant</li>
                 <li>Served -18°C to -10°C</li>
               </ul>
             </div>
           </div>
         </div>
 
-        {/* Monumental Display Wordmark */}
+        {/* Monumental frosted translucent ice wordmark */}
         <div
-          className="font-display select-none border-t border-white/10 pt-6 text-center uppercase leading-[0.82] tracking-[-0.03em] text-white/[0.92]"
-          style={{ fontSize: "clamp(60px, 16vw, 240px)" }}
+          className="font-display select-none border-t border-[#0B192C]/15 pt-5 text-center uppercase leading-[0.80] tracking-[-0.03em] text-white/80"
+          style={{
+            fontSize: "clamp(60px, 16vw, 248px)",
+            textShadow:
+              "0 2px 0 rgba(255,255,255,0.95), 0 18px 40px rgba(30,64,110,0.18)",
+          }}
           aria-hidden="true"
         >
           COLDFRONT
         </div>
 
-        <div className="mt-6 flex flex-col items-center justify-between gap-2 text-[11px] tracking-wider text-white/45 sm:flex-row">
+        <div className="mt-6 flex flex-col items-center justify-between gap-2 border-t border-[#0B192C]/10 pt-4 font-mono text-[10px] font-semibold tracking-[0.18em] text-[#0B192C]/55 uppercase sm:flex-row">
           <span>© 2026 COLDFRONT ICE CREAM STUDIO</span>
-          <span>STACK YOUR WEATHER · ALL FORECASTS CHURNED FRESH</span>
+          <span>STACK YOUR WEATHER · SUB-ZERO SMALL BATCH</span>
         </div>
       </div>
     </footer>
