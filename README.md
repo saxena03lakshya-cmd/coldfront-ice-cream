@@ -1,31 +1,34 @@
 # COLDFRONT — Stack Your Weather
 
-An atmospheric, editorial ice cream parlour website built with **Next.js 16**, **Tailwind CSS v4**, **GSAP**, and **Lenis** smooth scroll. Inspired by weather-themed artisanal forecast styling.
+An atmospheric, editorial ice cream parlour website built with **Next.js 16**, **Tailwind CSS v4**, **GSAP**, and **Lenis** smooth scroll.
+
+## Live Site
+
+- **GitHub Pages:** [https://saxena03lakshya-cmd.github.io/coldfront-ice-cream/](https://saxena03lakshya-cmd.github.io/coldfront-ice-cream/)
+- **Repository:** [https://github.com/saxena03lakshya-cmd/coldfront-ice-cream](https://github.com/saxena03lakshya-cmd/coldfront-ice-cream)
 
 ## Highlights
 
 - **6 Interactive Weather Forecasts:** `WHITEOUT` (-16°), `MONSOON` (-11°), `GOLDEN HOUR` (-10°), `SUNBREAK` (-14°), `THUNDERSTORM` (-12°), and `BLACK ICE` (-18°).
-- **Full-Viewport Forecast Stage:** Giant two-line stacked ultra-condensed display typography (`Anton`), custom 3D-shaded layered waffle cone artwork with curved brushed-silver metallic spiral ribbon, floating depth-layered ingredients, pointer parallax tilt, rotating dashed circular temperature stamp, keyboard/swipe/button switching, and adaptive navigation bar.
-- **Churnhouse Section:** Craft philosophy, slow cold steep timings, and exact serving temperature standards.
-- **Interactive Cone Builder:** Pick base forecast scoop, optional second scoop, vessel (`Classic Waffle`, `Charcoal Waffle`, `Matcha Waffle`, `Insulated Cup`), and up to 3 weather garnishes with live visual preview, dynamic pricing, and slide-out order preview bag drawer.
-- **Collection Archive:** Responsive poster grid of all 6 weather forecasts with one-click preview-on-stage and quick-build actions.
+- **Scroll-Driven Sticky Forecast Stage:** Giant two-line stacked ultra-condensed display typography (`Anton`), photorealistic transparent PNG cone cutouts with brushed-silver spiral ribbons, GPU-composited wave wipes, 3D tilt parallax, rotating temperature ring, and adaptive navigation bar.
+- **Full-Bleed Brand Film:** Continuous edge-to-edge (`100vw × 100svh`) HD showcase video (`public/videos/coldfront-film.mp4`) with mute, play/pause, and restart controls.
+- **Lab Bench Cone Builder:** Light-ice studio configurator with live serving temp/melt curve meters, architectural selectors, and a live thermal receipt ticket wired to the bag drawer.
+- **3D Orbiting Cone Carousel:** Interactive cylindrical 3D showcase where all 6 cones orbit with drag-to-spin, inertial snapping, and auto-orbit.
+- **Glacial Ice Footer:** Frosted icicle top seam, live churnhouse status badge, minimalist underlined dispatch signup, and monumental frosted `COLDFRONT` wordmark.
 
-## Getting Started
+## Run Locally
 
 ```bash
 npm install
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000).
+Then open [http://localhost:3000](http://localhost:3000) in your browser.
 
-## Production Build
+## Static Production Build
 
 ```bash
 npm run build
-npm start
 ```
 
-## Notes on Assets
-
-Custom 3D-shaded vector studio cone artwork and floating ingredients are rendered via `src/components/ForecastConeArt.tsx` so every forecast loads instantaneously with crisp resolution and full parallax depth. You can optionally replace them with photorealistic studio renders in `public/images/<forecast-id>.png` at any time.
+Exports the static site to `./out` (automatically deployed to GitHub Pages on push to `main`).

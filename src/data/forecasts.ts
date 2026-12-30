@@ -40,6 +40,8 @@ export interface Forecast {
   base: "Dairy" | "Sorbet" | "Plant";
 }
 
+const BASE = process.env.NEXT_PUBLIC_BASE_PATH || "";
+
 export const FORECASTS: Forecast[] = [
   {
     id: "whiteout",
@@ -59,7 +61,7 @@ export const FORECASTS: Forecast[] = [
     bestFor: "Resetting the palate",
     stampLabel: "COLD FRONT · WHITEOUT · -16°C · ",
     ctaLabel: "Build a whiteout cone",
-    image: "/images/whiteout.png",
+    image: `${BASE}/images/whiteout.png`,
     isCutout: true,
     bgBase: "#DDE3EA",
     bgGradient:
@@ -94,7 +96,7 @@ export const FORECASTS: Forecast[] = [
     bestFor: "Humid afternoons",
     stampLabel: "HUMIDITY HIGH · MONSOON · -11°C · ",
     ctaLabel: "Build a monsoon cone",
-    image: "/images/monsoon.png",
+    image: `${BASE}/images/monsoon.png`,
     isCutout: true,
     bgBase: "#82B377",
     bgGradient:
@@ -129,7 +131,7 @@ export const FORECASTS: Forecast[] = [
     bestFor: "Golden hour walks",
     stampLabel: "LOW SUN · GOLDEN HOUR · -10°C · ",
     ctaLabel: "Build a golden hour cone",
-    image: "/images/golden-hour.png",
+    image: `${BASE}/images/golden-hour.png`,
     isCutout: true,
     bgBase: "#C18C43",
     bgGradient:
@@ -164,7 +166,7 @@ export const FORECASTS: Forecast[] = [
     bestFor: "Brightening up",
     stampLabel: "UV RISING · SUNBREAK · -14°C · ",
     ctaLabel: "Build a sunbreak cone",
-    image: "/images/sunbreak.png",
+    image: `${BASE}/images/sunbreak.png`,
     isCutout: true,
     bgBase: "#D2BA6F",
     bgGradient:
@@ -199,7 +201,7 @@ export const FORECASTS: Forecast[] = [
     bestFor: "Turning the lights off",
     stampLabel: "STORM CELL · THUNDERSTORM · -12°C · ",
     ctaLabel: "Build a thunderstorm cone",
-    image: "/images/thunderstorm.png",
+    image: `${BASE}/images/thunderstorm.png`,
     isCutout: true,
     bgBase: "#1F1775",
     bgGradient:
@@ -234,7 +236,7 @@ export const FORECASTS: Forecast[] = [
     bestFor: "Late night drives",
     stampLabel: "FREEZE WARNING · BLACK ICE · -18°C · ",
     ctaLabel: "Build a black ice cone",
-    image: "/images/black-ice.png",
+    image: `${BASE}/images/black-ice.png`,
     isCutout: true,
     bgBase: "#12141A",
     bgGradient:

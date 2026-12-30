@@ -33,6 +33,8 @@ const PILLARS = [
   },
 ];
 
+const BASE = process.env.NEXT_PUBLIC_BASE_PATH || "";
+
 export default function ChurnhouseSection() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [playing, setPlaying] = useState(true);
@@ -71,8 +73,8 @@ export default function ChurnhouseSection() {
       <div className="relative h-[100svh] w-full overflow-hidden bg-black">
         <video
           ref={videoRef}
-          src="/videos/coldfront-film.mp4"
-          poster="/videos/coldfront-film-poster.jpg"
+          src={`${BASE}/videos/coldfront-film.mp4`}
+          poster={`${BASE}/videos/coldfront-film-poster.jpg`}
           autoPlay
           loop
           muted
