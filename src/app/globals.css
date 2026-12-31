@@ -81,6 +81,61 @@ body {
   background-size: 24px 24px;
 }
 
+/* 3D floating ice prism & orbital ring animations */
+@keyframes float-3d-a {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotateX(18deg) rotateY(0deg) rotateZ(45deg);
+  }
+  50% {
+    transform: translate3d(10px, -18px, 24px) rotateX(38deg) rotateY(180deg) rotateZ(45deg);
+  }
+}
+
+@keyframes float-3d-b {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotateX(-16deg) rotateY(0deg) rotateZ(20deg);
+  }
+  50% {
+    transform: translate3d(-12px, -22px, 18px) rotateX(22deg) rotateY(-180deg) rotateZ(35deg);
+  }
+}
+
+@keyframes orbit-ring-spin {
+  from {
+    transform: translate(-50%, -50%) rotateX(74deg) rotateZ(0deg);
+  }
+  to {
+    transform: translate(-50%, -50%) rotateX(74deg) rotateZ(360deg);
+  }
+}
+
+.prism-float-a {
+  animation: float-3d-a 9s ease-in-out infinite;
+}
+
+.prism-float-b {
+  animation: float-3d-b 11.5s ease-in-out infinite;
+}
+
+.orbit-ring-spin {
+  animation: orbit-ring-spin 22s linear infinite;
+}
+
+.orbit-ring-spin-reverse {
+  animation: orbit-ring-spin 30s linear infinite reverse;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .prism-float-a,
+  .prism-float-b,
+  .orbit-ring-spin,
+  .orbit-ring-spin-reverse {
+    animation: none !important;
+  }
+}
+
 /* Weather atmosphere animations */
 @keyframes rain-fall {
   0% {

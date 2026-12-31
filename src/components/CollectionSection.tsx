@@ -114,6 +114,36 @@ export default function CollectionSection({
         }`}
         style={{ perspective: "1450px" }}
       >
+        {/* Two angled spinning 3D orbital rings around the cone cylinder */}
+        <div
+          className="orbit-ring-spin pointer-events-none absolute left-1/2 top-1/2 h-[720px] w-[720px] max-w-[96vw] rounded-full border border-white/15"
+          aria-hidden="true"
+        />
+        <div
+          className="orbit-ring-spin-reverse pointer-events-none absolute left-1/2 top-1/2 h-[540px] w-[540px] max-w-[82vw] rounded-full border border-dashed border-[#A78BFA]/35"
+          aria-hidden="true"
+        />
+
+        {/* Floating 3D crystalline shard accents */}
+        <div
+          className="prism-float-a pointer-events-none absolute left-[10%] top-[16%] h-6 w-6 border border-white/30 bg-white/10 backdrop-blur-sm"
+          aria-hidden="true"
+        />
+        <div
+          className="prism-float-b pointer-events-none absolute right-[12%] top-[22%] h-8 w-8 border border-[#A78BFA]/40 bg-[#A78BFA]/10 backdrop-blur-sm"
+          aria-hidden="true"
+        />
+        <div
+          className="prism-float-a pointer-events-none absolute bottom-[22%] left-[18%] h-5 w-5 border border-white/25 bg-white/10"
+          style={{ animationDelay: "-3.5s" }}
+          aria-hidden="true"
+        />
+        <div
+          className="prism-float-b pointer-events-none absolute bottom-[26%] right-[16%] h-6 w-6 border border-white/25 bg-white/10"
+          style={{ animationDelay: "-5s" }}
+          aria-hidden="true"
+        />
+
         {/* Floor reflective ellipse */}
         <div
           className="pointer-events-none absolute bottom-4 left-1/2 h-24 w-[680px] max-w-[92vw] -translate-x-1/2 rounded-[100%] border border-white/10 bg-white/[0.02] blur-[1px]"

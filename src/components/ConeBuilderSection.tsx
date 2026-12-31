@@ -2,6 +2,7 @@
 
 import React, { useMemo } from "react";
 import { ArrowRight, Check, Plus, RotateCcw } from "lucide-react";
+import Tilt3DCard from "./Tilt3DCard";
 import {
   CONE_OPTIONS,
   TOPPING_OPTIONS,
@@ -88,6 +89,20 @@ export default function ConeBuilderSection({
         aria-hidden="true"
       />
 
+      {/* Floating 3D glass ice prisms in the lab bench */}
+      <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+        <div
+          className="prism-float-a absolute left-[5%] top-[18%] h-14 w-14 border border-white/80 bg-gradient-to-br from-white/75 to-sky-200/35 shadow-[0_18px_36px_rgba(15,23,42,0.08)] backdrop-blur-sm"
+        />
+        <div
+          className="prism-float-b absolute right-[6%] top-[24%] h-10 w-10 border border-white/75 bg-gradient-to-br from-white/80 to-indigo-200/30 shadow-[0_14px_28px_rgba(15,23,42,0.08)] backdrop-blur-sm"
+        />
+        <div
+          className="prism-float-a absolute bottom-[16%] left-[12%] h-9 w-9 border border-white/70 bg-gradient-to-br from-white/70 to-slate-200/30 backdrop-blur-sm"
+          style={{ animationDelay: "-4s" }}
+        />
+      </div>
+
       <div className="relative z-10 mx-auto max-w-[1440px] px-5 sm:px-10">
         {/* Stark editorial section header */}
         <div className="flex flex-col justify-between gap-6 border-b border-slate-900/15 pb-8 sm:flex-row sm:items-end">
@@ -116,8 +131,12 @@ export default function ConeBuilderSection({
 
         {/* 3-Column Architectural Lab Grid */}
         <div className="mt-10 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-10">
-          {/* LEFT: Stainless Plinth & Live Climate Readout */}
-          <div className="relative flex flex-col justify-between border border-slate-900/15 bg-white/60 p-6 backdrop-blur-sm lg:col-span-4 lg:p-7">
+          {/* LEFT: 3D Tilt Stainless Plinth & Live Climate Readout */}
+          <Tilt3DCard
+            className="flex flex-col justify-between border border-slate-900/15 bg-white/65 p-6 shadow-[0_24px_60px_rgba(15,23,42,0.08)] backdrop-blur-sm lg:col-span-4 lg:p-7"
+            maxTilt={7}
+            glareOpacity={0.22}
+          >
             <div className="flex items-center justify-between font-mono text-[10px] font-semibold tracking-[0.18em] text-slate-500 uppercase">
               <span>SPECIMEN · {scoopOne.indexLabel}</span>
               <span>{scoopTwo ? "DOUBLE" : "SINGLE"}</span>
@@ -168,7 +187,7 @@ export default function ConeBuilderSection({
                 />
               </div>
             </div>
-          </div>
+          </Tilt3DCard>
 
           {/* MIDDLE: Crisp Tactile Lab Selectors */}
           <div className="space-y-8 lg:col-span-5">
@@ -353,9 +372,13 @@ export default function ConeBuilderSection({
             </div>
           </div>
 
-          {/* RIGHT: Live Printed Thermal Receipt Ticket */}
+          {/* RIGHT: 3D Tilt Printed Thermal Receipt Ticket */}
           <div className="flex flex-col justify-between lg:col-span-3">
-            <div className="relative flex flex-col justify-between border border-slate-900/20 bg-[#FAF9F6] p-6 font-mono text-slate-900 shadow-[0_18px_40px_rgba(15,23,42,0.10)]">
+            <Tilt3DCard
+              className="flex flex-col justify-between border border-slate-900/20 bg-[#FAF9F6] p-6 font-mono text-slate-900 shadow-[0_24px_54px_rgba(15,23,42,0.14)]"
+              maxTilt={6}
+              glareOpacity={0.14}
+            >
               <div>
                 {/* Receipt Header */}
                 <div className="border-b border-dashed border-slate-400 pb-4 text-center">
@@ -440,7 +463,7 @@ export default function ConeBuilderSection({
                 }}
                 aria-hidden="true"
               />
-            </div>
+            </Tilt3DCard>
           </div>
         </div>
       </div>

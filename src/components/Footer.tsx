@@ -39,6 +39,12 @@ export default function Footer() {
         aria-hidden="true"
       />
 
+      {/* Floating 3D frosted glass ice prisms */}
+      <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+        <div className="prism-float-a absolute right-[9%] top-[20%] h-16 w-16 border border-white/90 bg-gradient-to-br from-white/75 to-sky-100/25 shadow-[0_20px_40px_rgba(30,64,110,0.12)] backdrop-blur-sm" />
+        <div className="prism-float-b absolute bottom-[36%] left-[5%] h-11 w-11 border border-white/85 bg-gradient-to-br from-white/70 to-blue-100/25 shadow-[0_16px_30px_rgba(30,64,110,0.10)] backdrop-blur-sm" />
+      </div>
+
       <div className="relative z-10 mx-auto max-w-[1440px] px-5 pt-14 pb-8 sm:px-10 sm:pt-20">
         {/* Top grid */}
         <div className="grid grid-cols-1 gap-12 pb-16 md:grid-cols-12">
@@ -135,13 +141,13 @@ export default function Footer() {
           </div>
         </div>
 
-        {/* Monumental frosted translucent ice wordmark */}
+        {/* Monumental frosted 3D-extruded ice wordmark */}
         <div
-          className="font-display select-none border-t border-[#0B192C]/15 pt-5 text-center uppercase leading-[0.80] tracking-[-0.03em] text-white/80"
+          className="font-display select-none border-t border-[#0B192C]/15 pt-5 text-center uppercase leading-[0.80] tracking-[-0.03em] text-white/85"
           style={{
             fontSize: "clamp(60px, 16vw, 248px)",
             textShadow:
-              "0 2px 0 rgba(255,255,255,0.95), 0 18px 40px rgba(30,64,110,0.18)",
+              "0 2px 0 rgba(255,255,255,0.98), 0 4px 0 rgba(214,229,244,0.9), 0 7px 0 rgba(182,204,224,0.85), 0 11px 0 rgba(145,175,204,0.7), 0 24px 48px rgba(15,40,75,0.28)",
           }}
           aria-hidden="true"
         >
